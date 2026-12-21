@@ -99,9 +99,10 @@
             if (p.y < -50) p.y = H + 50; if (p.y > H + 50) p.y = -50;
           }
           draw();
-        }
-        requestAnimationFrame(step);
+          requestAnimationFrame(step);
+        } else looping = false;
       }
+      let looping = !still;
       const paint = () => { HUES = [ACC, BLUE, GOLD, ACC, BLUE]; sprites = HUES.map(sprite); if (still) draw(); };
       paint(); document.addEventListener("themechange", paint);
       hero.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; });
@@ -111,7 +112,10 @@
         for (const p of P) { const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy) || 1; if (d < 260) { const f = (1 - d / 260) * 14; p.bx += dx / d * f; p.by += dy / d * f; p.va += (Math.random() - .5) * .3; } }
       });
       new ResizeObserver(size).observe(cv);
-      new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(hero);
+      new IntersectionObserver(es => {
+        vis = es[0].isIntersecting;
+        if (vis && !looping && !still) { looping = true; requestAnimationFrame(step); }
+      }).observe(hero);
       size();
       if (!still) requestAnimationFrame(step);
     }
@@ -253,9 +257,14 @@
         exLabel.setAttribute("y", Math.max(28, Math.min(488, lab.y)).toFixed(0));
         exLabel.setAttribute("opacity", "1");
       } else exLabel.setAttribute("opacity", "0");
-      if (!still) requestAnimationFrame(frame);
+      if (!still && labVis) requestAnimationFrame(frame); else running = false;
     }
+    let labVis = true, running = true;
     if (svg) {
+      new IntersectionObserver(es => {                            // pause the animation while the lab is off screen
+        labVis = es[0].isIntersecting;
+        if (labVis && !running && !still) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+      }).observe(svg);
       build(); caption();
       const setIon = k => {
         ion = k; $("ionMg").setAttribute("aria-pressed", String(k === "Mg")); $("ionCa").setAttribute("aria-pressed", String(k === "Ca"));
@@ -468,7 +477,7 @@
       const put = l => { const p = path.getPointAtLength(l); plane.setAttribute("cx", p.x); plane.setAttribute("cy", p.y); done.style.strokeDashoffset = String(total - l); };
       const tabs = [...document.querySelectorAll(".stops button")], roles = [...document.querySelectorAll("#roles article")];
       function select(key) {
-        tabs.forEach(b => b.setAttribute("aria-selected", String(b.dataset.s === key)));
+        tabs.forEach(b => { const on = b.dataset.s === key; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; if (on) $("roles").setAttribute("aria-labelledby", b.id); });
         roles.forEach(r => { r.hidden = r.dataset.s !== key; });
         svg.querySelectorAll(".city").forEach(c => { c.classList.toggle("on", c.dataset.s === key); c.setAttribute("r", c.dataset.s === key ? 16 : 12); });
         const from = cur, to = at[key], t0 = performance.now(), dur = still ? 1 : 900;
@@ -478,7 +487,7 @@
       }
       tabs.forEach((b, i) => {
         b.addEventListener("click", () => select(b.dataset.s));
-        b.addEventListener("keydown", e => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); select(n.dataset.s); } });
+        b.addEventListener("keydown", e => { const k = e.key, j = k === "ArrowRight" ? i + 1 : k === "ArrowLeft" ? i - 1 : k === "Home" ? 0 : k === "End" ? tabs.length - 1 : null; if (j !== null) { e.preventDefault(); const n = tabs[(j + tabs.length) % tabs.length]; n.focus(); select(n.dataset.s); } });
       });
       put(cur); select("us");
     }
@@ -555,11 +564,19 @@
   {
     const lb = $("lightbox"), open = $("posterOpen"), close = $("posterClose");
     if (lb && open) {
-      const shut = () => { lb.hidden = true; open.focus(); };
-      open.addEventListener("click", () => { lb.hidden = false; close.focus(); });
+      const big = lb.querySelector("img[data-src]");
+      const shut = () => { lb.hidden = true; document.body.style.overflow = ""; open.focus(); };
+      open.addEventListener("click", () => {
+        if (big && !big.src) big.src = big.dataset.src;           // load the full poster only when asked for
+        lb.hidden = false; document.body.style.overflow = "hidden"; close.focus();
+      });
       close.addEventListener("click", shut);
       lb.addEventListener("click", e => { if (e.target === lb) shut(); });
-      addEventListener("keydown", e => { if (e.key === "Escape" && !lb.hidden) shut(); });
+      addEventListener("keydown", e => {
+        if (lb.hidden) return;
+        if (e.key === "Escape") shut();
+        else if (e.key === "Tab") { e.preventDefault(); close.focus(); }   // the close button is the only control in the dialog
+      });
     }
     const cp = $("copyMail");
     if (cp) cp.addEventListener("click", async () => {
