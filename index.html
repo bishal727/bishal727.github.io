@@ -7,14 +7,46 @@
 <meta name="claude:search" content="Interactive personal website of a chemical engineer and Ph.D. student in molecular simulation and AI agents. Warm paper page with Nepal crimson and deep blue accents and a dark-mode toggle; a hero where small coloured water molecules drift past and dodge the cursor, a hydration-shell toy, an agent demo, a project scale explorer, a travel route, a poster and a playful terminal.">
 <meta name="description" content="Bishal Lamichhane: chemical engineer and Ph.D. student at the University of Kansas working on molecular simulation and AI agents for more reliable computational models.">
 <meta name="theme-color" content="#FBF8F3">
+<meta name="author" content="Bishal Lamichhane">
+<link rel="canonical" href="https://bishal727.github.io/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="Bishal Lamichhane">
+<meta property="og:title" content="Bishal Lamichhane · molecular simulation and AI agents">
+<meta property="og:description" content="Chemical engineer and Ph.D. student at the University of Kansas: more faithful models of ions in water, and AI agents that learn from failed simulations.">
+<meta property="og:url" content="https://bishal727.github.io/">
+<meta property="og:image" content="https://bishal727.github.io/img/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bishal Lamichhane: a magnesium ion surrounded by six water molecules, next to the name and research summary.">
+<meta property="profile:first_name" content="Bishal">
+<meta property="profile:last_name" content="Lamichhane">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Bishal Lamichhane",
+  "url": "https://bishal727.github.io/",
+  "image": "https://bishal727.github.io/img/og-card.jpg",
+  "jobTitle": "Ph.D. student and Graduate Research Assistant",
+  "description": "Chemical engineer working on molecular simulation of ions in water and AI agents for more reliable computational models.",
+  "affiliation": { "@type": "CollegeOrUniversity", "name": "University of Kansas", "url": "https://ku.edu" },
+  "alumniOf": { "@type": "CollegeOrUniversity", "name": "Kathmandu University" },
+  "address": { "@type": "PostalAddress", "addressLocality": "Lawrence", "addressRegion": "KS", "addressCountry": "US" },
+  "email": "mailto:bishallamichhane09@gmail.com",
+  "knowsAbout": ["Molecular dynamics", "Quantum chemistry", "Polarizable force fields", "Gaussian processes", "Machine learning", "Process engineering"],
+  "knowsLanguage": ["ne", "en", "hi", "ja"],
+  "sameAs": ["https://www.linkedin.com/in/bishal-lamichhane-8785a9211", "https://github.com/bishal727"]
+}
+</script>
 <script>(function(){try{var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#11131D":"#FBF8F3";}catch(e){}})();</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 
+<a class="skip" href="#main">Skip to content</a>
 <div class="prog" id="prog" aria-hidden="true"></div>
 
 <header class="top">
@@ -34,7 +66,7 @@
   </button>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
 
 <!-- ============ HERO ============ -->
 <section class="hero band" id="home">
@@ -46,7 +78,7 @@
       <p class="rot" aria-live="polite">I build <span id="rotWord">simulations of ions in water</span></p>
       <p class="lead">A chemical engineer who has worked at every scale: brewery tanks in Nepal, hydrogen plants in Japan, and now single ions and their water molecules on a supercomputer in Kansas. Lately I also build AI agents that learn from failed simulations.</p>
       <div class="cta">
-        <a class="btn solid" href="files/Bishal_Lamichhane_CV.pdf">Download CV</a>
+        <a class="btn solid" href="files/Bishal_Lamichhane_CV.pdf" download>Download CV</a>
         <a class="btn line" href="#agents">Try the agent demo</a>
         <a class="btn line" href="#term"><span class="kbd" aria-hidden="true">&gt;_</span> Open the terminal</a>
       </div>
@@ -184,14 +216,14 @@
     <svg id="route" viewBox="0 0 1000 220" role="group" aria-label="Route from Nepal to Japan to the USA">
       <path id="routePath" d="M110 150 C 300 20, 420 20, 520 120 S 780 210, 890 90" fill="none" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
       <path id="routeDone" d="M110 150 C 300 20, 420 20, 520 120 S 780 210, 890 90" fill="none" stroke-width="3" stroke-linecap="round"/>
-      <circle id="plane" r="7"/>
+      <g id="plane" aria-hidden="true"><path d="M17 0c0-1.6-1.6-2.4-3.2-2.4H5.5L-3.5-13H-8l4.4 10.6H-11l-3.2-4.2h-3.3L-15 0l-2.5 6.6h3.3L-11 2.4h7.4L-8 13h4.5l9-10.6h8.3C15.4 2.4 17 1.6 17 0z"/></g>
     </svg>
     <div class="stops" role="tablist" aria-label="Places">
-      <button type="button" role="tab" id="tab-np" data-s="np" aria-selected="false"><b>Nepal</b><span>2018 – 2023 · study, labs, brewery</span></button>
-      <button type="button" role="tab" id="tab-jp" data-s="jp" aria-selected="false"><b>Japan</b><span>2024 – 2025 · process engineer</span></button>
-      <button type="button" role="tab" id="tab-us" data-s="us" aria-selected="true"><b>USA</b><span>2025 – now · Ph.D. and teaching</span></button>
+      <button type="button" role="tab" id="tab-np" data-s="np" aria-selected="false" aria-controls="roles" tabindex="-1"><b>Nepal</b><span>2018 – 2023 · study, labs, brewery</span></button>
+      <button type="button" role="tab" id="tab-jp" data-s="jp" aria-selected="false" aria-controls="roles" tabindex="-1"><b>Japan</b><span>2024 – 2025 · process engineer</span></button>
+      <button type="button" role="tab" id="tab-us" data-s="us" aria-selected="true" aria-controls="roles"><b>USA</b><span>2025 – now · Ph.D. and teaching</span></button>
     </div>
-    <div class="roles" id="roles">
+    <div class="roles" id="roles" role="tabpanel" aria-labelledby="tab-us">
       <article data-s="us">
         <h3>Graduate Research Assistant, Nan Group</h3>
         <p class="meta">University of Kansas, Lawrence · Nov 2025 – present</p>
@@ -240,7 +272,7 @@
 <section class="band" id="poster">
   <div class="wrap poster-grid">
     <button type="button" class="poster-thumb" id="posterOpen" aria-label="Open the poster larger">
-      <img src="img/poster_MW413_thumb.jpg" alt="Conference poster MW413: Balancing Divalent Ion–Functional Group Interactions for Condensed Phase Simulation in the Polarizable Drude Force Field" width="520" height="520">
+      <img src="img/poster_MW413_thumb.jpg" loading="lazy" decoding="async" alt="Conference poster MW413: Balancing Divalent Ion–Functional Group Interactions for Condensed Phase Simulation in the Polarizable Drude Force Field" width="520" height="520">
       <span>View poster</span>
     </button>
     <div>
@@ -342,9 +374,9 @@
   <div class="wrap"><p>© <span id="yr">2026</span> Bishal Lamichhane · Hand-built, no templates. The molecules on this page move with real physics in spirit, not in units.</p></div>
 </footer>
 
-<div class="lightbox" id="lightbox" hidden>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Poster MW413" hidden>
   <button type="button" class="close" id="posterClose" aria-label="Close">Close</button>
-  <img src="img/poster_MW413.jpg" alt="Poster MW413, larger view" width="1400" height="1400">
+  <img data-src="img/poster_MW413.jpg" alt="Poster MW413, larger view" width="1400" height="1400">
 </div>
 
 <script src="js/site.js"></script>

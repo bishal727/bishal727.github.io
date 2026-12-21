@@ -99,9 +99,10 @@
             if (p.y < -50) p.y = H + 50; if (p.y > H + 50) p.y = -50;
           }
           draw();
-        }
-        requestAnimationFrame(step);
+          requestAnimationFrame(step);
+        } else looping = false;
       }
+      let looping = !still;
       const paint = () => { HUES = [ACC, BLUE, GOLD, ACC, BLUE]; sprites = HUES.map(sprite); if (still) draw(); };
       paint(); document.addEventListener("themechange", paint);
       hero.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; });
@@ -111,7 +112,10 @@
         for (const p of P) { const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy) || 1; if (d < 260) { const f = (1 - d / 260) * 14; p.bx += dx / d * f; p.by += dy / d * f; p.va += (Math.random() - .5) * .3; } }
       });
       new ResizeObserver(size).observe(cv);
-      new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(hero);
+      new IntersectionObserver(es => {
+        vis = es[0].isIntersecting;
+        if (vis && !looping && !still) { looping = true; requestAnimationFrame(step); }
+      }).observe(hero);
       size();
       if (!still) requestAnimationFrame(step);
     }
@@ -172,7 +176,7 @@
     ionG.append(el("ellipse", { cx: C.x + 10, cy: C.y + 76, rx: 52, ry: 10, fill: "#000", opacity: 0.25 }));
     const ionC = el("circle", { cx: C.x, cy: C.y });
     const ionE = el("circle", { cx: C.x, cy: C.y, fill: "none", style: "stroke:var(--blue2)", "stroke-opacity": 0.5, "stroke-width": 2 });
-    const ionT = el("text", { x: C.x, y: C.y + 10, "text-anchor": "middle", "font-family": "Space Grotesk, Inter, sans-serif", "font-size": 30, "font-weight": 700 });
+    const ionT = el("text", { x: C.x, y: C.y + 10, "text-anchor": "middle", "font-family": "Cambria, Caladea, Times New Roman, Times, serif", "font-size": 30, "font-weight": 700 });
     ionG.append(ionC, ionE, ionT);
 
     let slots = [], bulk = [], ex = null, nextAt = 0, last = performance.now();
@@ -253,9 +257,14 @@
         exLabel.setAttribute("y", Math.max(28, Math.min(488, lab.y)).toFixed(0));
         exLabel.setAttribute("opacity", "1");
       } else exLabel.setAttribute("opacity", "0");
-      if (!still) requestAnimationFrame(frame);
+      if (!still && labVis) requestAnimationFrame(frame); else running = false;
     }
+    let labVis = true, running = true;
     if (svg) {
+      new IntersectionObserver(es => {                            // pause the animation while the lab is off screen
+        labVis = es[0].isIntersecting;
+        if (labVis && !running && !still) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+      }).observe(svg);
       build(); caption();
       const setIon = k => {
         ion = k; $("ionMg").setAttribute("aria-pressed", String(k === "Mg")); $("ionCa").setAttribute("aria-pressed", String(k === "Ca"));
@@ -422,7 +431,7 @@
     const art = () => { const T = ACC, L = LINE2, I2 = DARK ? "#E9E4DA" : "#FFFFFF", S2 = SOFT, B = BLUE, D = DARK ? "#262B40" : "#EFE7DA", F = DARK ? "#1B1F30" : "#FFFFFF"; return {
       ion: `<svg viewBox="0 0 300 300"><defs><radialGradient id="aIon" cx="35%" cy="30%"><stop offset="0" stop-color="${DARK ? "#E3EBFC" : "#D6E0F5"}"/><stop offset="1" stop-color="${B}"/></radialGradient></defs><circle cx="150" cy="150" r="100" fill="none" stroke="${T}" stroke-opacity=".35" stroke-dasharray="4 7"/><circle cx="150" cy="150" r="46" fill="url(#aIon)"/>${[0,1,2,3,4,5].map(i => { const a = i * Math.PI / 3, x = 150 + Math.cos(a) * 100, y = 150 + Math.sin(a) * 100; return `<circle cx="${x}" cy="${y}" r="21" fill="${T}"/><circle cx="${x + Math.cos(a - .9) * 24}" cy="${y + Math.sin(a - .9) * 24}" r="10" fill="${I2}"/><circle cx="${x + Math.cos(a + .9) * 24}" cy="${y + Math.sin(a + .9) * 24}" r="10" fill="${I2}"/>`; }).join("")}</svg>`,
       nano: `<svg viewBox="0 0 300 300"><g stroke="${T}" stroke-width="2.5" fill="none" opacity=".85">${Array.from({ length: 6 }, (_, r) => Array.from({ length: 6 }, (_, c) => { const x = 30 + c * 48 + (r % 2) * 24, y = 30 + r * 42; return `<path d="M${x} ${y - 16} l14 8 v16 l-14 8 l-14 -8 v-16 z"/>`; }).join("")).join("")}</g><rect x="40" y="196" width="220" height="56" rx="28" fill="${F}" stroke="${S2}" stroke-width="2.5"/><g stroke="${S2}" stroke-width="2" opacity=".6">${Array.from({ length: 9 }, (_, i) => `<path d="M${64 + i * 22} 200 v48"/>`).join("")}</g></svg>`,
-      pore: `<svg viewBox="0 0 300 300"><path d="M60 90 C 90 30, 220 30, 245 95 S 260 240, 170 255 S 20 210, 60 90 Z" fill="${D}" stroke="${L}" stroke-width="2"/><g fill="${D}">${[[110,110,22],[175,95,16],[200,160,26],[130,180,18],[95,150,12],[165,215,14]].map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g><g fill="${T}">${[[110,110],[200,160],[130,180],[30,60],[270,70],[260,250],[40,250],[175,95]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="6"/>`).join("")}</g><text x="150" y="290" text-anchor="middle" fill="${S2}" font-size="14" font-family="JetBrains Mono,monospace">dye molecules trapped in pores</text></svg>`,
+      pore: `<svg viewBox="0 0 300 300"><path d="M60 90 C 90 30, 220 30, 245 95 S 260 240, 170 255 S 20 210, 60 90 Z" fill="${D}" stroke="${L}" stroke-width="2"/><g fill="${D}">${[[110,110,22],[175,95,16],[200,160,26],[130,180,18],[95,150,12],[165,215,14]].map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g><g fill="${T}">${[[110,110],[200,160],[130,180],[30,60],[270,70],[260,250],[40,250],[175,95]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="6"/>`).join("")}</g><text x="150" y="290" text-anchor="middle" fill="${S2}" font-size="14" font-family="ui-monospace,Menlo,Consolas,monospace">dye molecules trapped in pores</text></svg>`,
       sun: `<svg viewBox="0 0 300 300"><circle cx="230" cy="70" r="32" fill="none" stroke="${T}" stroke-width="4"/><g stroke="${T}" stroke-width="4" stroke-linecap="round">${Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `<path d="M${230 + Math.cos(a) * 44} ${70 + Math.sin(a) * 44} L${230 + Math.cos(a) * 56} ${70 + Math.sin(a) * 56}"/>`; }).join("")}</g><path d="M40 230 L170 150 L230 190 L100 270 Z" fill="${F}" stroke="${S2}" stroke-width="2.5"/><g stroke="${S2}" stroke-width="1.5" opacity=".6"><path d="M72 250 L200 170"/><path d="M58 240 L186 160"/><path d="M86 260 L214 180"/></g><rect x="200" y="225" width="70" height="46" rx="14" fill="${T}" opacity=".85"/></svg>`,
       column: `<svg viewBox="0 0 300 300"><rect x="120" y="30" width="60" height="240" rx="30" fill="${F}" stroke="${S2}" stroke-width="2.5"/><g stroke="${T}" stroke-width="2.5">${Array.from({ length: 7 }, (_, i) => `<path d="M128 ${70 + i * 28} H172"/>`).join("")}</g><path d="M180 60 H240 V118" fill="none" stroke="${S2}" stroke-width="5"/><path d="M60 200 H120" stroke="${S2}" stroke-width="5"/><circle cx="240" cy="140" r="22" fill="none" stroke="${T}" stroke-width="4"/></svg>`,
       plant: `<svg viewBox="0 0 300 300"><rect x="0" y="240" width="300" height="60" fill="${D}"/><rect x="30" y="130" width="40" height="110" rx="20" fill="${F}" stroke="${S2}" stroke-width="2"/><rect x="90" y="170" width="70" height="70" rx="10" fill="${F}" stroke="${S2}" stroke-width="2"/><circle cx="210" cy="200" r="40" fill="${F}" stroke="${S2}" stroke-width="2"/><rect x="250" y="80" width="18" height="160" fill="${L}"/><path d="M70 160 H90 M160 200 H170 M250 120 H200 V160" fill="none" stroke="${T}" stroke-width="4"/><g fill="${S2}" opacity=".45"><circle cx="252" cy="62" r="10"/><circle cx="238" cy="42" r="13"/><circle cx="216" cy="22" r="16"/></g></svg>`,
@@ -448,7 +457,7 @@
     }
   }
 
-  // ---------------- journey route ----------------
+  // ---------------- journey route: a small plane cruises back and forth and flies to the chosen stop ----------------
   {
     const svg = $("route"), path = $("routePath"), done = $("routeDone"), plane = $("plane");
     if (svg && path) {
@@ -463,24 +472,49 @@
         const t = el("text", { x, y: y + (key === "jp" ? 42 : -26), "text-anchor": "middle" }); t.textContent = stops[key][2]; svg.append(t);
         c.addEventListener("click", () => select(key));
       }
-      svg.append(plane);
-      let cur = at.us, anim = 0;
-      const put = l => { const p = path.getPointAtLength(l); plane.setAttribute("cx", p.x); plane.setAttribute("cy", p.y); done.style.strokeDashoffset = String(total - l); };
+      svg.append(plane);                                          // keep the plane above the cities
+      const clamp = l => Math.max(0, Math.min(total, l));
+      // the plane (drawn nose to +x) sits on the route and points along it, turned round when flying west
+      const putPlane = (l, dir) => {
+        const p = path.getPointAtLength(clamp(l)), a = path.getPointAtLength(clamp(l - 2)), b = path.getPointAtLength(clamp(l + 2));
+        const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + (dir < 0 ? 180 : 0);
+        plane.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+      };
+      const putTrail = l => { done.style.strokeDashoffset = String(total - l); };
       const tabs = [...document.querySelectorAll(".stops button")], roles = [...document.querySelectorAll("#roles article")];
+      let pos = at.us, dir = -1, trail = at.us, fly = null, restUntil = 0, vis = true, looping = false, last = 0;
+      const CRUISE = total / 11;                                  // px per second: one crossing in about 11 s
+      function tick(now) {
+        const dt = Math.min((now - last) / 1000, 0.05); last = now;
+        if (fly) {
+          const p = Math.min((now - fly.t0) / fly.dur, 1), e = p * p * (3 - 2 * p);
+          pos = fly.from + (fly.to - fly.from) * e; trail = fly.tFrom + (fly.to - fly.tFrom) * e;
+          putTrail(trail);
+          if (p >= 1) { fly = null; restUntil = now + 2200; }   // land at the stop for a moment
+        } else if (now > restUntil) {
+          pos += dir * CRUISE * dt;
+          if (pos >= total) { pos = total; dir = -1; } else if (pos <= 0) { pos = 0; dir = 1; }
+        }
+        putPlane(pos, dir);
+        if (vis) requestAnimationFrame(tick); else looping = false;
+      }
+      const run = () => { if (!still && vis && !looping) { looping = true; last = performance.now(); requestAnimationFrame(tick); } };
       function select(key) {
-        tabs.forEach(b => b.setAttribute("aria-selected", String(b.dataset.s === key)));
+        tabs.forEach(b => { const on = b.dataset.s === key; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; if (on) $("roles").setAttribute("aria-labelledby", b.id); });
         roles.forEach(r => { r.hidden = r.dataset.s !== key; });
         svg.querySelectorAll(".city").forEach(c => { c.classList.toggle("on", c.dataset.s === key); c.setAttribute("r", c.dataset.s === key ? 16 : 12); });
-        const from = cur, to = at[key], t0 = performance.now(), dur = still ? 1 : 900;
-        cancelAnimationFrame(anim);
-        const step = now => { const p = Math.min((now - t0) / dur, 1), e = p * p * (3 - 2 * p); cur = from + (to - from) * e; put(cur); if (p < 1) anim = requestAnimationFrame(step); };
-        anim = requestAnimationFrame(step);
+        const to = at[key];
+        if (still) { pos = trail = to; putTrail(to); putPlane(to, 1); return; }
+        if (Math.abs(to - pos) > 1) dir = to > pos ? 1 : -1;
+        fly = { from: pos, to, tFrom: trail, t0: performance.now(), dur: 500 + Math.abs(to - pos) / total * 1300 };
+        run();
       }
       tabs.forEach((b, i) => {
         b.addEventListener("click", () => select(b.dataset.s));
-        b.addEventListener("keydown", e => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); select(n.dataset.s); } });
+        b.addEventListener("keydown", e => { const k = e.key, j = k === "ArrowRight" ? i + 1 : k === "ArrowLeft" ? i - 1 : k === "Home" ? 0 : k === "End" ? tabs.length - 1 : null; if (j !== null) { e.preventDefault(); const n = tabs[(j + tabs.length) % tabs.length]; n.focus(); select(n.dataset.s); } });
       });
-      put(cur); select("us");
+      new IntersectionObserver(es => { vis = es[0].isIntersecting; run(); }).observe(svg);   // pause while off screen
+      putTrail(trail); putPlane(pos, still ? 1 : dir); select("us");
     }
   }
 
@@ -555,11 +589,19 @@
   {
     const lb = $("lightbox"), open = $("posterOpen"), close = $("posterClose");
     if (lb && open) {
-      const shut = () => { lb.hidden = true; open.focus(); };
-      open.addEventListener("click", () => { lb.hidden = false; close.focus(); });
+      const big = lb.querySelector("img[data-src]");
+      const shut = () => { lb.hidden = true; document.body.style.overflow = ""; open.focus(); };
+      open.addEventListener("click", () => {
+        if (big && !big.src) big.src = big.dataset.src;           // load the full poster only when asked for
+        lb.hidden = false; document.body.style.overflow = "hidden"; close.focus();
+      });
       close.addEventListener("click", shut);
       lb.addEventListener("click", e => { if (e.target === lb) shut(); });
-      addEventListener("keydown", e => { if (e.key === "Escape" && !lb.hidden) shut(); });
+      addEventListener("keydown", e => {
+        if (lb.hidden) return;
+        if (e.key === "Escape") shut();
+        else if (e.key === "Tab") { e.preventDefault(); close.focus(); }   // the close button is the only control in the dialog
+      });
     }
     const cp = $("copyMail");
     if (cp) cp.addEventListener("click", async () => {
