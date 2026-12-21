@@ -184,7 +184,7 @@ body,.top,.card,.pillars article,.cards article,.play,.lab{transition:background
 #route{width:100%;height:auto;display:block;margin:10px 0 4px}
 #routePath{stroke:var(--line2)}
 #routeDone{stroke:var(--acc);opacity:.85}
-#plane{fill:var(--acc)}
+#plane{fill:var(--acc);stroke:var(--bg);stroke-width:1.5;stroke-linejoin:round;paint-order:stroke}
 #route .city{fill:var(--card2);stroke:var(--line2);stroke-width:3;cursor:pointer;transition:fill .3s,stroke .3s}
 #route .city.on{fill:var(--acc);stroke:var(--blue)}
 #route .city:hover{stroke:var(--acc)}
