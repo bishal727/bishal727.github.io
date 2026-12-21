@@ -4,14 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bishal Lamichhane</title>
-<meta name="claude:search" content="Interactive personal website of a chemical engineer and Ph.D. student in molecular simulation and AI agents. A deep-blue hero lets you heat an ion's shell of water molecules and watch them swap; below are a playable demo of an agent that learns from failed simulations, a projects explorer that zooms from molecules to chemical plants, a journey across three countries, a conference poster and contact details. A researcher portfolio or academic homepage.">
+<meta name="claude:search" content="Interactive personal website of a chemical engineer and Ph.D. student in molecular simulation and AI agents. Warm paper page with Nepal crimson and deep blue accents and a dark-mode toggle; a hero where small coloured water molecules drift past and dodge the cursor, a hydration-shell toy, an agent demo, a project scale explorer, a travel route, a poster and a playful terminal.">
 <meta name="description" content="Bishal Lamichhane: chemical engineer and Ph.D. student at the University of Kansas working on molecular simulation and AI agents for more reliable computational models.">
+<meta name="theme-color" content="#FBF8F3">
+<script>(function(){try{var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#11131D":"#FBF8F3";}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
+
+<div class="prog" id="prog" aria-hidden="true"></div>
 
 <header class="top">
   <a class="brand" href="#home"><span class="mono" aria-hidden="true">BL</span>Bishal Lamichhane</a>
@@ -21,28 +25,35 @@
     <a href="#scales">Projects</a>
     <a href="#journey">Journey</a>
     <a href="#poster">Poster</a>
+    <a href="#term">Terminal</a>
     <a href="#contact">Contact</a>
   </nav>
+  <button class="theme" id="themeBtn" type="button" aria-label="Switch to dark mode" title="Dark / light mode">
+    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+  </button>
 </header>
 
 <main>
 
 <!-- ============ HERO ============ -->
 <section class="hero band" id="home">
+  <canvas id="field" aria-hidden="true"></canvas>
   <div class="wrap hero-grid">
     <div class="hero-text">
-      <p class="where">Ph.D. student · Chemical and Petroleum Engineering · University of Kansas</p>
-      <h1>Bishal Lamichhane</h1>
+      <p class="where"><span class="dot" aria-hidden="true"></span>Ph.D. student · Chemical and Petroleum Engineering · University of Kansas</p>
+      <h1>Bishal<br>Lamichhane</h1>
       <p class="rot" aria-live="polite">I build <span id="rotWord">simulations of ions in water</span></p>
       <p class="lead">A chemical engineer who has worked at every scale: brewery tanks in Nepal, hydrogen plants in Japan, and now single ions and their water molecules on a supercomputer in Kansas. Lately I also build AI agents that learn from failed simulations.</p>
       <div class="cta">
         <a class="btn solid" href="files/Bishal_Lamichhane_CV.pdf">Download CV</a>
         <a class="btn line" href="#agents">Try the agent demo</a>
+        <a class="btn line" href="#term"><span class="kbd" aria-hidden="true">&gt;_</span> Open the terminal</a>
       </div>
       <dl class="facts">
-        <div><dt>3</dt><dd>countries studied and worked in</dd></div>
-        <div><dt>4</dt><dd>languages spoken</dd></div>
-        <div><dt>12</dt><dd>orders of magnitude, from ångströms to plants</dd></div>
+        <div><dt><span class="count" data-to="3">3</span></dt><dd>countries studied and worked in</dd></div>
+        <div><dt><span class="count" data-to="4">4</span></dt><dd>languages spoken</dd></div>
+        <div><dt><span class="count" data-to="12">12</span></dt><dd>orders of magnitude, from ångströms to plants</dd></div>
       </dl>
     </div>
 
@@ -50,11 +61,11 @@
       <svg id="shell" viewBox="0 0 600 560" role="img" aria-labelledby="shellTitle">
         <title id="shellTitle">An ion surrounded by its first shell of water molecules, with bulk water around it. Use the controls to change the ion and the temperature; water molecules swap in and out of the shell.</title>
         <defs>
-          <radialGradient id="gMg" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#e9f8ff"/><stop offset="1" stop-color="#2aa3dc"/></radialGradient>
-          <radialGradient id="gCa" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff4d6"/><stop offset="1" stop-color="#e0a21b"/></radialGradient>
-          <radialGradient id="gO" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff9c8f"/><stop offset="1" stop-color="#c7301f"/></radialGradient>
-          <radialGradient id="gH" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b9c7d2"/></radialGradient>
-          <radialGradient id="gGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7fd6ff" stop-opacity=".35"/><stop offset="1" stop-color="#7fd6ff" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gMg" cx="35%" cy="30%" r="75%"><stop offset="0" style="stop-color:var(--ion0)"/><stop offset="1" style="stop-color:var(--blue)"/></radialGradient>
+          <radialGradient id="gCa" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFF5DA"/><stop offset="1" style="stop-color:var(--gold)"/></radialGradient>
+          <radialGradient id="gO" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#F8B4BE"/><stop offset=".55" style="stop-color:var(--acc)"/><stop offset="1" stop-color="#5E0816"/></radialGradient>
+          <radialGradient id="gH" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#A9A6B6"/></radialGradient>
+          <radialGradient id="gGlow" cx="50%" cy="50%" r="50%"><stop offset="0" style="stop-color:var(--blue)" stop-opacity=".16"/><stop offset="1" style="stop-color:var(--blue)" stop-opacity="0"/></radialGradient>
         </defs>
         <circle id="glow" cx="300" cy="270" r="235" fill="url(#gGlow)"/>
         <circle id="ring" class="ring" cx="300" cy="270" r="150"/>
@@ -78,31 +89,32 @@
       <figcaption id="shellNote">Mg²⁺ grips six waters so tightly that in real water each stays about a microsecond. Heat it up and they leave sooner.</figcaption>
     </figure>
   </div>
+  <a class="down" href="#work" aria-label="Scroll to the next section"><span></span></a>
 </section>
 
 <!-- ============ WHAT I DO ============ -->
 <section class="band" id="work">
   <div class="wrap">
-    <h2>Four kinds of work, four colours</h2>
-    <p class="intro">The colours follow each kind of work through the whole page: projects, places, skills and talks.</p>
+    <p class="eyebrow">01 · What I do</p>
+    <h2>Four kinds of work, one thread: getting the details right</h2>
     <div class="pillars">
-      <article class="c-sim">
-        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="40" r="16" fill="currentColor"/><g fill="#0b3550"><circle cx="60" cy="10" r="8"/><circle cx="60" cy="70" r="8"/><circle cx="28" cy="40" r="8"/><circle cx="92" cy="40" r="8"/></g><circle cx="60" cy="40" r="30" fill="none" stroke="currentColor" stroke-dasharray="3 5"/></svg>
+      <article class="spot">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="60" cy="40" r="15" class="fa"/><g class="fs"><circle cx="60" cy="11" r="8"/><circle cx="60" cy="69" r="8"/><circle cx="29" cy="40" r="8"/><circle cx="91" cy="40" r="8"/></g><circle cx="60" cy="40" r="29" fill="none" class="sa" stroke-dasharray="3 5"/></svg>
         <h3>Molecular simulation</h3>
         <p>Ph.D. research in the Nan Group: more faithful computer models of metal ions in water, built from quantum chemistry and tested against experiments.</p>
       </article>
-      <article class="c-ai">
-        <svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 50 C 30 8, 50 58, 70 22 S 100 6, 112 18 L112 42 C 100 30, 85 36, 70 46 S 30 32, 10 74 Z" fill="currentColor" opacity=".3"/><path d="M10 62 C 30 20, 50 70, 70 34 S 100 18, 112 30" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="30" cy="42" r="6" fill="#0b3550"/><circle cx="70" cy="34" r="6" fill="#0b3550"/><circle cx="96" cy="24" r="6" fill="#0b3550"/></svg>
+      <article class="spot">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><path d="M10 50 C 30 8, 50 58, 70 22 S 100 6, 112 18 L112 42 C 100 30, 85 36, 70 46 S 30 32, 10 74 Z" class="fa" opacity=".25"/><path d="M10 62 C 30 20, 50 70, 70 34 S 100 18, 112 30" fill="none" class="sa" stroke-width="4"/><g class="fs"><circle cx="30" cy="42" r="6"/><circle cx="70" cy="34" r="6"/><circle cx="96" cy="24" r="6"/></g></svg>
         <h3>AI agents for simulation</h3>
         <p>Agents that predict whether a simulation will succeed before it runs, and explain why failed runs failed.</p>
       </article>
-      <article class="c-proc">
-        <svg viewBox="0 0 120 80" aria-hidden="true"><rect x="14" y="20" width="22" height="48" rx="11" fill="#0b3550"/><rect x="50" y="34" width="24" height="34" rx="4" fill="currentColor"/><circle cx="96" cy="50" r="18" fill="none" stroke="#0b3550" stroke-width="5"/><path d="M36 44 H50 M74 50 H78" stroke="currentColor" stroke-width="4"/><path d="M25 20 V8 H96 V32" fill="none" stroke="currentColor" stroke-width="4"/></svg>
+      <article class="spot">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><rect x="14" y="20" width="22" height="48" rx="11" class="fs"/><rect x="50" y="34" width="24" height="34" rx="4" class="fa"/><circle cx="96" cy="50" r="18" fill="none" class="ss" stroke-width="5"/><path d="M36 44 H50 M74 50 H78" class="sa" stroke-width="4"/><path d="M25 20 V8 H96 V32" fill="none" class="sa" stroke-width="4"/></svg>
         <h3>Process engineering</h3>
         <p>Flowsheets, P&amp;IDs and heat and material balances, from a brewery floor to a hydrogen plant design in Japan.</p>
       </article>
-      <article class="c-lab">
-        <svg viewBox="0 0 120 80" aria-hidden="true"><path d="M48 8 H72 M52 8 V30 L30 70 H90 L68 30 V8" fill="none" stroke="#0b3550" stroke-width="4" stroke-linejoin="round"/><path d="M40 52 H80 L90 70 H30 Z" fill="currentColor"/><circle cx="56" cy="44" r="4" fill="currentColor"/><circle cx="64" cy="36" r="3" fill="currentColor"/><circle cx="100" cy="20" r="10" fill="currentColor" opacity=".6"/></svg>
+      <article class="spot">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><path d="M48 8 H72 M52 8 V30 L30 70 H90 L68 30 V8" fill="none" class="ss" stroke-width="4" stroke-linejoin="round"/><path d="M40 52 H80 L90 70 H30 Z" class="fa"/><g class="fa"><circle cx="56" cy="44" r="4"/><circle cx="64" cy="36" r="3"/></g><circle cx="100" cy="20" r="10" class="fa" opacity=".5"/></svg>
         <h3>Lab research</h3>
         <p>Hands-on work at Kathmandu University: solar heat for cold climates, carbon nanomaterials and biochar to clean wastewater.</p>
       </article>
@@ -111,10 +123,11 @@
 </section>
 
 <!-- ============ AGENTS ============ -->
-<section class="band agents c-ai" id="agents">
+<section class="band alt" id="agents">
   <div class="wrap agents-grid">
     <div class="agents-text">
-      <h2>Learning from failure: AI agents for simulation</h2>
+      <p class="eyebrow">02 · AI agents</p>
+      <h2>Learning from failure</h2>
       <p>A molecular simulation can run for days and still come out wrong. My CPE 715 project asked: can we learn from the runs that failed, so the next one is more likely to work?</p>
       <ol class="agent-list">
         <li><b>Agent 1 · the forecaster</b><span>A Gaussian-process model predicts a simulation’s result, with an honest error bar, before anyone spends GPU time on it.</span></li>
@@ -122,14 +135,16 @@
       </ol>
       <p class="note">Tested on a system whose answer is already known. Blind predictions for new runs all landed inside the forecaster’s error bars. Presented as “Learning from Failure: AI Agents for More Reliable Computational Models”, CPE 715, University of Kansas, December 2026.</p>
     </div>
-    <div class="play">
+    <div class="play spot">
       <div class="play-head">
         <h3>Play: find the good zone in as few runs as you can</h3>
-        <p>Click anywhere on the chart to run a simulation at that setting, or let the agent choose. The blue band is what it believes so far.</p>
+        <p>Click anywhere on the chart to run a simulation at that setting, or let the agent choose. The shaded band is what it believes so far.</p>
       </div>
       <svg id="gp" role="img" aria-label="Interactive chart: simulation results against a parameter, with the agent's prediction and uncertainty band."></svg>
+      <div class="legend" aria-hidden="true"><span><i class="lg-good"></i>good run</span><span><i class="lg-bad"></i>failed run</span><span><i class="lg-band"></i>95 % belief</span></div>
       <div class="play-ctl">
         <button type="button" id="agentBtn" class="btn solid sm">Let the agent choose</button>
+        <button type="button" id="autoBtn" class="btn ghost sm">Auto-play 5 runs</button>
         <button type="button" id="resetBtn" class="btn ghost sm">Start over</button>
         <label class="chk" for="truthChk"><input type="checkbox" id="truthChk"> Show the hidden truth</label>
         <p class="score" id="score">Runs 0 · good results 0</p>
@@ -141,10 +156,11 @@
 
 <!-- ============ SCALES ============ -->
 <section class="band" id="scales">
-  <p class="ghost" id="scaleGhost" aria-hidden="true">1 Å</p>
+  <p class="bigscale" id="scaleGhost" aria-hidden="true">1 Å</p>
   <div class="wrap">
-    <h2>Projects from ångströms to chemical plants</h2>
-    <p class="intro">Drag along the scale bar to zoom through my work.</p>
+    <p class="eyebrow">03 · Projects</p>
+    <h2>From ångströms to chemical plants</h2>
+    <p class="intro">Drag along the scale bar, or use the arrow keys, to zoom through my work.</p>
     <div class="scalebar">
       <input id="scale" type="range" min="0" max="5" step="1" value="0" aria-label="Length scale" aria-valuetext="Ångström">
       <ol class="ticks" id="ticks"></ol>
@@ -162,54 +178,56 @@
 <!-- ============ JOURNEY ============ -->
 <section class="band alt" id="journey">
   <div class="wrap">
+    <p class="eyebrow">04 · Journey</p>
     <h2>Nepal, Japan, Kansas</h2>
     <p class="intro">Choose a stop on the route.</p>
     <svg id="route" viewBox="0 0 1000 220" role="group" aria-label="Route from Nepal to Japan to the USA">
       <path id="routePath" d="M110 150 C 300 20, 420 20, 520 120 S 780 210, 890 90" fill="none" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+      <path id="routeDone" d="M110 150 C 300 20, 420 20, 520 120 S 780 210, 890 90" fill="none" stroke-width="3" stroke-linecap="round"/>
       <circle id="plane" r="7"/>
     </svg>
     <div class="stops" role="tablist" aria-label="Places">
-      <button type="button" role="tab" id="tab-np" class="c-lab" data-s="np" aria-selected="false"><b>Nepal</b><span>2018 – 2023 · study, labs, brewery</span></button>
-      <button type="button" role="tab" id="tab-jp" class="c-proc" data-s="jp" aria-selected="false"><b>Japan</b><span>2024 – 2025 · process engineer</span></button>
-      <button type="button" role="tab" id="tab-us" class="c-sim" data-s="us" aria-selected="true"><b>USA</b><span>2025 – now · Ph.D. and teaching</span></button>
+      <button type="button" role="tab" id="tab-np" data-s="np" aria-selected="false"><b>Nepal</b><span>2018 – 2023 · study, labs, brewery</span></button>
+      <button type="button" role="tab" id="tab-jp" data-s="jp" aria-selected="false"><b>Japan</b><span>2024 – 2025 · process engineer</span></button>
+      <button type="button" role="tab" id="tab-us" data-s="us" aria-selected="true"><b>USA</b><span>2025 – now · Ph.D. and teaching</span></button>
     </div>
     <div class="roles" id="roles">
-      <article data-s="us" class="c-sim">
+      <article data-s="us">
         <h3>Graduate Research Assistant, Nan Group</h3>
         <p class="meta">University of Kansas, Lawrence · Nov 2025 – present</p>
         <p>Quantum chemistry and molecular dynamics on HPC clusters; reproducible, automated simulation workflows. Advisor: Dr. Yiling Nan.</p>
       </article>
-      <article data-s="us" class="c-proc">
+      <article data-s="us">
         <h3>Teaching Assistant, C&amp;PE 511 Momentum Transfer</h3>
         <p class="meta">University of Kansas · Aug 2025 – present</p>
         <p>Discussion sections on laminar and turbulent flow and packed beds; grading with rubrics and written feedback. Instructor: Dr. Stevin Gehrke.</p>
       </article>
-      <article data-s="us" class="c-sim">
+      <article data-s="us">
         <h3>Ph.D., Chemical and Petroleum Engineering</h3>
         <p class="meta">University of Kansas · Aug 2025 – present</p>
         <p>Molecular simulation and thermodynamics of complex fluids; coursework in advanced thermodynamics, transport phenomena and numerical methods.</p>
       </article>
-      <article data-s="jp" class="c-proc">
+      <article data-s="jp">
         <h3>Chemical Engineer</h3>
         <p class="meta">IMAC Engineering Co. Ltd., Japan · Jan 2024 – Jun 2025</p>
         <p>PFDs and P&amp;IDs for hydrogen production from city gas (13A); heat and material balances for energy efficiency and safety; valves, heat exchangers and piping selection.</p>
       </article>
-      <article data-s="np" class="c-lab">
+      <article data-s="np">
         <h3>Research Assistant, Nano-Material and Solar Technology Lab</h3>
         <p class="meta">Kathmandu University · 2023</p>
         <p>KOICA-funded solar thermal project: collector and hand-warmer testing for cold climates; graphene nanomaterials in perovskite films.</p>
       </article>
-      <article data-s="np" class="c-lab">
+      <article data-s="np">
         <h3>Research Intern, Chemical Reaction Engineering Lab</h3>
         <p class="meta">Kathmandu University · 2022 – 2023</p>
         <p>Biochar adsorbents for textile and carpet effluents; carbon nanotubes in glass-fibre composites.</p>
       </article>
-      <article data-s="np" class="c-proc">
+      <article data-s="np">
         <h3>B.E., Chemical Engineering</h3>
         <p class="meta">Kathmandu University, Dhulikhel · 2018 – 2023</p>
         <p>Thesis on the techno-economics of turning algae into biodiesel and bioethanol. Licensed engineer, Nepal Engineering Council, 2023.</p>
       </article>
-      <article data-s="np" class="c-proc">
+      <article data-s="np">
         <h3>Industrial Intern</h3>
         <p class="meta">Gorkha Brewery, Nawalparasi · 2020</p>
         <p>Wort preparation, CO₂ sampling, yeast cultivation, quality checks and wastewater analysis.</p>
@@ -226,10 +244,10 @@
       <span>View poster</span>
     </button>
     <div>
-      <p class="kind c-sim">Poster · ACS Midwest Regional Meeting · 27 Oct 2026 · MW413</p>
+      <p class="eyebrow">05 · Poster · ACS Midwest Regional Meeting · 27 Oct 2026 · MW413</p>
       <h2>Balancing divalent ion–functional group interactions in the polarizable Drude force field</h2>
       <p>Bishal Lamichhane and Yiling Nan, University of Kansas.</p>
-      <p>How do you give Mg²⁺ and Ca²⁺ the right grip on the chemical groups they meet in proteins, RNA and electrolytes? The poster sets out a protocol that fits ion–group interactions to quantum chemistry alone, then checks them against experiments the fit never saw.</p>
+      <p class="soft">How do you give Mg²⁺ and Ca²⁺ the right grip on the chemical groups they meet in proteins, RNA and electrolytes? The poster sets out a protocol that fits ion–group interactions to quantum chemistry alone, then checks them against experiments the fit never saw.</p>
     </div>
   </div>
 </section>
@@ -238,30 +256,65 @@
 <section class="band alt" id="skills">
   <div class="wrap skills-grid">
     <div>
-      <h2>Toolbox</h2>
-      <div class="chips" id="chips">
-        <span class="c-sim">Molecular dynamics</span><span class="c-sim">Quantum chemistry</span><span class="c-sim">HPC and Slurm</span>
-        <span class="c-ai">Python</span><span class="c-ai">Machine learning</span><span class="c-ai">Gaussian processes</span><span class="c-ai">AI coding agents</span>
-        <span class="c-code">MATLAB</span><span class="c-code">C and C++</span>
-        <span class="c-proc">Aspen Plus</span><span class="c-proc">Polymath</span><span class="c-proc">PFD and P&amp;ID</span><span class="c-proc">Heat and material balances</span><span class="c-proc">AutoCAD</span>
+      <p class="eyebrow">06 · Toolbox</p>
+      <h2>Click a tool to see where I used it</h2>
+      <div class="chips" id="chips" role="group" aria-label="Skills">
+        <button type="button" data-used="Ph.D. research: polarizable molecular dynamics in OpenMM and CHARMM on GPU nodes.">Molecular dynamics</button>
+        <button type="button" data-used="Ph.D. research: quantum-chemistry reference data (Psi4) for force-field development.">Quantum chemistry</button>
+        <button type="button" data-used="Daily work: Slurm job arrays, GPU nodes and automated pipelines on the KU HPC cluster.">HPC and Slurm</button>
+        <button type="button" data-used="Everywhere: analysis, fitting, the AI agents and this site’s data handling.">Python</button>
+        <button type="button" data-used="CPE 715: the detective agent that finds why failed simulations failed.">Machine learning</button>
+        <button type="button" data-used="CPE 715: the forecaster agent. Try the demo above.">Gaussian processes</button>
+        <button type="button" data-used="Research automation: agents that run, check and document simulation workflows.">AI coding agents</button>
+        <button type="button" data-used="Coursework: numerical methods, diffusion and CFD problems.">MATLAB</button>
+        <button type="button" data-used="Fast analysis code for large simulation trajectories.">C and C++</button>
+        <button type="button" data-used="Process design at IMAC Engineering, Japan, and the Aspen Plus training I ran as “Alchemy” coordinator.">Aspen Plus</button>
+        <button type="button" data-used="Reaction engineering and transport coursework at Kathmandu University.">Polymath</button>
+        <button type="button" data-used="Hydrogen-from-city-gas plant design, IMAC Engineering, Japan.">PFD and P&amp;ID</button>
+        <button type="button" data-used="Plant design in Japan and the B.E. thesis on algae biofuels.">Heat and material balances</button>
+        <button type="button" data-used="Equipment and piping drawings for plant design.">AutoCAD</button>
       </div>
+      <p class="used" id="used" aria-live="polite">Pick a tool above.</p>
       <h3 class="sub">Languages</h3>
       <ul class="langs">
-        <li><b>नेपाली</b><span>Nepali, native</span></li>
-        <li><b>English</b><span>fluent</span></li>
-        <li><b>हिन्दी</b><span>Hindi, fluent</span></li>
-        <li><b>日本語</b><span>Japanese, conversational</span></li>
+        <li class="spot"><b>नेपाली</b><span>Nepali, native</span></li>
+        <li class="spot"><b>English</b><span>fluent</span></li>
+        <li class="spot"><b>हिन्दी</b><span>Hindi, fluent</span></li>
+        <li class="spot"><b>日本語</b><span>Japanese, conversational</span></li>
       </ul>
     </div>
     <div>
-      <h2>Talks and service</h2>
+      <p class="eyebrow">07 · Talks and service</p>
+      <h2>Out loud</h2>
       <ul class="list">
-        <li class="c-sim"><b>Poster, ACS Midwest Regional Meeting, 2026</b><span>Divalent ion interactions in the polarizable Drude force field (MW413)</span></li>
-        <li class="c-ai"><b>Talk, CPE 715, University of Kansas, 2026</b><span>Learning from Failure: AI Agents for More Reliable Computational Models</span></li>
-        <li class="c-lab"><b>University Scholar Conference: Engineering and Innovation, 2023</b><span>Kathmandu University · oral and poster talks on solar thermal and bio-refinery work</span></li>
-        <li class="c-proc"><b>Program Coordinator, “Alchemy”, 2022 – 2023</b><span>Aspen Plus training, a national high-school quiz and an Industry 4.0 talk; launched the department magazine “Kadambari”</span></li>
-        <li class="c-proc"><b>Joint Secretary, KUCONC, 2021 – 2022</b><span>Student events and workshops</span></li>
+        <li><b>Poster, ACS Midwest Regional Meeting, 2026</b><span>Divalent ion interactions in the polarizable Drude force field (MW413)</span></li>
+        <li><b>Talk, CPE 715, University of Kansas, 2026</b><span>Learning from Failure: AI Agents for More Reliable Computational Models</span></li>
+        <li><b>University Scholar Conference: Engineering and Innovation, 2023</b><span>Kathmandu University · oral and poster talks on solar thermal and bio-refinery work</span></li>
+        <li><b>Program Coordinator, “Alchemy”, 2022 – 2023</b><span>Aspen Plus training, a national high-school quiz and an Industry 4.0 talk; launched the department magazine “Kadambari”</span></li>
+        <li><b>Joint Secretary, KUCONC, 2021 – 2022</b><span>Student events and workshops</span></li>
       </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TERMINAL ============ -->
+<section class="band" id="term">
+  <div class="wrap term-grid">
+    <div>
+      <p class="eyebrow">08 · Terminal</p>
+      <h2>Prefer a command line?</h2>
+      <p class="soft">I spend my days in a terminal on a supercomputer, so here is one for you. Type <code>help</code>, or tap a command.</p>
+      <div class="sugg" id="sugg">
+        <button type="button">whoami</button><button type="button">projects</button><button type="button">skills</button><button type="button">squeue</button><button type="button">contact</button><button type="button">sudo hire bishal</button>
+      </div>
+    </div>
+    <div class="shell-win" id="shellWin">
+      <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>bishal@ku-hpc: ~</span></div>
+      <div class="out" id="tout" role="log" aria-live="polite"></div>
+      <form class="in" id="tform" autocomplete="off">
+        <label for="tin" class="prompt">bishal@ku-hpc:~$</label>
+        <input id="tin" type="text" spellcheck="false" autocapitalize="off" aria-label="Type a command, for example help">
+      </form>
     </div>
   </div>
 </section>
@@ -270,8 +323,9 @@
 <section class="band contact" id="contact">
   <div class="wrap contact-grid">
     <div>
+      <p class="eyebrow">09 · Contact</p>
       <h2>Let’s talk molecules, agents or plants</h2>
-      <p>Happy to hear about research, teaching or engineering projects.</p>
+      <p class="soft">Happy to hear about research, teaching or engineering projects.</p>
     </div>
     <ul class="links">
       <li><span>Email</span><a href="mailto:bishallamichhane09@gmail.com">bishallamichhane09@gmail.com</a><button type="button" class="copy" id="copyMail">Copy</button></li>
