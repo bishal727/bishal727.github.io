@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found · Bishal Lamichhane</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FBF8F3">
+<script>(function(){try{var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#11131D":"#FBF8F3";}catch(e){}})();</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<style>
+.lost{min-height:100svh;display:grid;place-items:center;text-align:center}
+.lost svg{width:min(220px,50vw);height:auto;margin:0 auto 12px;display:block}
+.lost .drift{animation:drift 6s ease-in-out infinite;transform-origin:110px 100px}
+@keyframes drift{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(14px,-10px) rotate(10deg)}}
+.lost h1{font-size:clamp(40px,6vw,64px)}
+.lost p{color:var(--soft);max-width:44ch;margin-inline:auto}
+.lost .cta{justify-content:center;margin:26px 0 0}
+</style>
+</head>
+<body>
+<main class="band lost">
+  <div>
+    <svg viewBox="0 0 220 200" aria-hidden="true">
+      <circle cx="110" cy="100" r="80" fill="none" style="stroke:var(--line2)" stroke-width="2" stroke-dasharray="4 8"/>
+      <g class="drift">
+        <circle cx="84" cy="118" r="15" fill="#E9E4DA" style="stroke:var(--line2)" stroke-width="2"/>
+        <circle cx="136" cy="118" r="15" fill="#E9E4DA" style="stroke:var(--line2)" stroke-width="2"/>
+        <circle cx="110" cy="96" r="27" style="fill:var(--acc)"/>
+      </g>
+    </svg>
+    <p class="eyebrow">Error 404</p>
+    <h1>This water molecule left the shell</h1>
+    <p>The page you were looking for is not here. It may have moved, or the link may have a typo.</p>
+    <div class="cta">
+      <a class="btn solid" href="/">Back to the home page</a>
+      <a class="btn line" href="/files/Bishal_Lamichhane_CV.pdf">Download CV</a>
+    </div>
+  </div>
+</main>
+</body>
+</html>

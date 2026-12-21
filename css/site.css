@@ -3,7 +3,7 @@
   color-scheme:light;
   --bg:#FBF8F3; --bg2:#F3EDE3; --card:#FFFFFF; --card2:#F6F1E9;
   --line:#E5DDCF; --line2:#CFC4B2;
-  --ink:#1B1B2F; --soft:#4A4A5C; --mute:#727286;
+  --ink:#1B1B2F; --soft:#4A4A5C; --mute:#646478;
   --acc:#B3122E; --acc2:#8C0D23; --accink:#FFFFFF;
   --btn:#B3122E; --btnh:#8C0D23; --btnink:#FFFFFF;
   --blue:#1D3E8A; --blue2:#2D55B0; --gold:#C08A1E; --ion0:#D6E0F5;
@@ -44,6 +44,9 @@ button{font:inherit;color:inherit}
 .intro{font-size:18px;max-width:66ch}
 .meta{color:var(--mute);font-size:14.5px;margin-bottom:.5em}
 .scroll{overflow-x:auto;scrollbar-width:none}.scroll a{flex:none}
+.skip{position:fixed;left:12px;top:-60px;z-index:80;padding:10px 16px;border-radius:10px;background:var(--btn);color:var(--btnink);font-weight:600;text-decoration:none;transition:top .2s}
+.skip:focus{top:12px}
+main:focus{outline:none}
 
 /* scroll progress */
 .prog{position:fixed;top:0;left:0;height:3px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--acc);z-index:60}
@@ -294,6 +297,27 @@ body,.top,.card,.pillars article,.cards article,.play,.lab{transition:background
   .score{margin-left:0;width:100%}
   .out{height:300px}
   .in{flex-wrap:wrap;gap:0 8px}
+}
+@media print{
+  @page{margin:16mm}
+  :root,:root[data-theme=dark]{--bg:#fff;--bg2:#fff;--card:#fff;--card2:#fff;--ink:#111;--soft:#333;--mute:#555;--line:#ccc;--line2:#bbb;--acc:#B3122E;--blue:#1D3E8A}
+  body{font-size:11pt;line-height:1.5;background:#fff}
+  .top,.prog,.skip,#field,.down,.rot,.lab,.cta,.play,#route,.stops,.scalebar,.scale-art,.bigscale,#scales .intro,#journey .intro,#term,.copy,.used,.lightbox,.poster-thumb span{display:none!important}
+  .band{padding:14pt 0;border:0!important;background:none!important}
+  .hero{min-height:0}
+  .hero::before{display:none}
+  .hero-grid,.agents-grid,.poster-grid,.skills-grid,.contact-grid,.scale-view{display:block}
+  .roles article[hidden]{display:block!important}
+  .roles,.pillars{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pillars article{transform:none!important}
+  h1{font-size:30pt}h2{font-size:18pt;max-width:none}h3{font-size:12.5pt}
+  .hero-text h1,.hero-text .rot,.hero-text .lead,.hero-text .where{text-shadow:none}
+  .rv{opacity:1!important;transform:none!important}
+  .poster-thumb{max-width:45mm;transform:none!important;box-shadow:none}
+  article,li,.spot{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  .links a::after{content:" (" attr(href) ")";font-weight:400;color:var(--mute)}
+  .links a[href^="mailto:"]::after{content:""}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
