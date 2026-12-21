@@ -457,7 +457,7 @@
     }
   }
 
-  // ---------------- journey route ----------------
+  // ---------------- journey route: a small plane cruises back and forth and flies to the chosen stop ----------------
   {
     const svg = $("route"), path = $("routePath"), done = $("routeDone"), plane = $("plane");
     if (svg && path) {
@@ -472,24 +472,49 @@
         const t = el("text", { x, y: y + (key === "jp" ? 42 : -26), "text-anchor": "middle" }); t.textContent = stops[key][2]; svg.append(t);
         c.addEventListener("click", () => select(key));
       }
-      svg.append(plane);
-      let cur = at.us, anim = 0;
-      const put = l => { const p = path.getPointAtLength(l); plane.setAttribute("cx", p.x); plane.setAttribute("cy", p.y); done.style.strokeDashoffset = String(total - l); };
+      svg.append(plane);                                          // keep the plane above the cities
+      const clamp = l => Math.max(0, Math.min(total, l));
+      // the plane (drawn nose to +x) sits on the route and points along it, turned round when flying west
+      const putPlane = (l, dir) => {
+        const p = path.getPointAtLength(clamp(l)), a = path.getPointAtLength(clamp(l - 2)), b = path.getPointAtLength(clamp(l + 2));
+        const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + (dir < 0 ? 180 : 0);
+        plane.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+      };
+      const putTrail = l => { done.style.strokeDashoffset = String(total - l); };
       const tabs = [...document.querySelectorAll(".stops button")], roles = [...document.querySelectorAll("#roles article")];
+      let pos = at.us, dir = -1, trail = at.us, fly = null, restUntil = 0, vis = true, looping = false, last = 0;
+      const CRUISE = total / 11;                                  // px per second: one crossing in about 11 s
+      function tick(now) {
+        const dt = Math.min((now - last) / 1000, 0.05); last = now;
+        if (fly) {
+          const p = Math.min((now - fly.t0) / fly.dur, 1), e = p * p * (3 - 2 * p);
+          pos = fly.from + (fly.to - fly.from) * e; trail = fly.tFrom + (fly.to - fly.tFrom) * e;
+          putTrail(trail);
+          if (p >= 1) { fly = null; restUntil = now + 2200; }   // land at the stop for a moment
+        } else if (now > restUntil) {
+          pos += dir * CRUISE * dt;
+          if (pos >= total) { pos = total; dir = -1; } else if (pos <= 0) { pos = 0; dir = 1; }
+        }
+        putPlane(pos, dir);
+        if (vis) requestAnimationFrame(tick); else looping = false;
+      }
+      const run = () => { if (!still && vis && !looping) { looping = true; last = performance.now(); requestAnimationFrame(tick); } };
       function select(key) {
         tabs.forEach(b => { const on = b.dataset.s === key; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; if (on) $("roles").setAttribute("aria-labelledby", b.id); });
         roles.forEach(r => { r.hidden = r.dataset.s !== key; });
         svg.querySelectorAll(".city").forEach(c => { c.classList.toggle("on", c.dataset.s === key); c.setAttribute("r", c.dataset.s === key ? 16 : 12); });
-        const from = cur, to = at[key], t0 = performance.now(), dur = still ? 1 : 900;
-        cancelAnimationFrame(anim);
-        const step = now => { const p = Math.min((now - t0) / dur, 1), e = p * p * (3 - 2 * p); cur = from + (to - from) * e; put(cur); if (p < 1) anim = requestAnimationFrame(step); };
-        anim = requestAnimationFrame(step);
+        const to = at[key];
+        if (still) { pos = trail = to; putTrail(to); putPlane(to, 1); return; }
+        if (Math.abs(to - pos) > 1) dir = to > pos ? 1 : -1;
+        fly = { from: pos, to, tFrom: trail, t0: performance.now(), dur: 500 + Math.abs(to - pos) / total * 1300 };
+        run();
       }
       tabs.forEach((b, i) => {
         b.addEventListener("click", () => select(b.dataset.s));
         b.addEventListener("keydown", e => { const k = e.key, j = k === "ArrowRight" ? i + 1 : k === "ArrowLeft" ? i - 1 : k === "Home" ? 0 : k === "End" ? tabs.length - 1 : null; if (j !== null) { e.preventDefault(); const n = tabs[(j + tabs.length) % tabs.length]; n.focus(); select(n.dataset.s); } });
       });
-      put(cur); select("us");
+      new IntersectionObserver(es => { vis = es[0].isIntersecting; run(); }).observe(svg);   // pause while off screen
+      putTrail(trail); putPlane(pos, still ? 1 : dir); select("us");
     }
   }
 
