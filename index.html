@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bishal Lamichhane</title>
-<meta name="claude:search" content="Interactive personal website of a chemical engineer and Ph.D. student in molecular simulation and AI agents. Warm paper page with Nepal crimson and deep blue accents and a dark-mode toggle; a hero where small coloured water molecules drift past and dodge the cursor, a hydration-shell toy, an agent demo, a project scale explorer, a travel route, a poster and a playful terminal.">
+<meta name="claude:search" content="Interactive personal website of a chemical engineer and Ph.D. student in molecular simulation and AI agents. Warm paper page with Nepal crimson and deep blue accents and a dark-mode toggle; a hero where small glossy water molecules drift past and dodge the cursor, a hydration-shell toy, an agent demo, a project scale explorer, a travel route, a poster and a playful terminal.">
 <meta name="description" content="Bishal Lamichhane: chemical engineer and Ph.D. student at the University of Kansas working on molecular simulation and AI agents for more reliable computational models.">
 <meta name="theme-color" content="#FBF8F3">
 <meta name="author" content="Bishal Lamichhane">
@@ -90,24 +90,16 @@
     </div>
 
     <figure class="lab">
+      <div class="stage">
+      <canvas id="shellGl" width="600" height="560" aria-hidden="true"></canvas>
       <svg id="shell" viewBox="0 0 600 560" role="img" aria-labelledby="shellTitle">
         <title id="shellTitle">An ion surrounded by its first shell of water molecules, with bulk water around it. Use the controls to change the ion and the temperature; water molecules swap in and out of the shell.</title>
-        <defs>
-          <radialGradient id="gMg" cx="35%" cy="30%" r="75%"><stop offset="0" style="stop-color:var(--ion0)"/><stop offset="1" style="stop-color:var(--blue)"/></radialGradient>
-          <radialGradient id="gCa" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFF5DA"/><stop offset="1" style="stop-color:var(--gold)"/></radialGradient>
-          <radialGradient id="gO" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#F8B4BE"/><stop offset=".55" style="stop-color:var(--acc)"/><stop offset="1" stop-color="#5E0816"/></radialGradient>
-          <radialGradient id="gH" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#A9A6B6"/></radialGradient>
-          <radialGradient id="gGlow" cx="50%" cy="50%" r="50%"><stop offset="0" style="stop-color:var(--blue)" stop-opacity=".16"/><stop offset="1" style="stop-color:var(--blue)" stop-opacity="0"/></radialGradient>
-        </defs>
-        <circle id="glow" cx="300" cy="270" r="235" fill="url(#gGlow)"/>
-        <circle id="ring" class="ring" cx="300" cy="270" r="150"/>
-        <g id="bulk"></g>
-        <g id="mols"></g>
         <g class="lbl">
-          <text id="shellLabel" x="300" y="535" text-anchor="middle">first hydration shell: 6 waters</text>
+          <text id="shellLabel" x="300" y="546" text-anchor="middle">first hydration shell: 6 waters, Mg–O 2.09 Å</text>
           <text id="exLabel" x="0" y="0" text-anchor="middle" opacity="0">swap!</text>
         </g>
       </svg>
+      </div>
       <div class="controls">
         <div class="seg" role="group" aria-label="Choose the ion">
           <button type="button" id="ionMg" aria-pressed="true">Mg²⁺</button>
@@ -454,6 +446,7 @@
   <img data-src="img/poster_MW413.jpg" alt="Poster MW413, larger view" width="1400" height="1400">
 </div>
 
+<script src="js/atoms.js"></script>
 <script src="js/site.js"></script>
 </body>
 </html>
