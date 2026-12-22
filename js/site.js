@@ -1,4 +1,5 @@
 // Bishal Lamichhane personal site. Nepal palette (crimson + deep blue), light and dark themes.
+// Atoms and molecules are drawn by js/atoms.js, which loads first.
 // Parts: hero molecule field, rotating tagline, hydration-shell lab, count-up facts, spotlight/tilt cards,
 // Gaussian-process agent demo, scale explorer, journey route, clickable toolbox, terminal,
 // poster lightbox, scroll progress, reveal-on-scroll, nav highlight. Plain JS, no libraries.
@@ -9,14 +10,15 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fine = matchMedia("(pointer: fine)").matches;
   // colours come from the CSS theme (light or dark); re-read whenever the theme changes
-  let ACC, ACC2, SOFT, MUTE, BG, INK, LINE, LINE2, BLUE, GOLD, CARD2, DARK;
+  let ACC, ACC2, SOFT, MUTE, BG, INK, LINE, LINE2, BLUE, GOLD, CARD, CARD2, DARK;
   const readPal = () => {
     const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
     ACC = v("--acc"); ACC2 = v("--acc2"); SOFT = v("--soft"); MUTE = v("--mute"); BG = v("--bg"); INK = v("--ink");
-    LINE = v("--line"); LINE2 = v("--line2"); BLUE = v("--blue"); GOLD = v("--gold"); CARD2 = v("--card2");
+    LINE = v("--line"); LINE2 = v("--line2"); BLUE = v("--blue"); GOLD = v("--gold"); CARD = v("--card"); CARD2 = v("--card2");
     DARK = document.documentElement.getAttribute("data-theme") === "dark";
   };
   readPal();
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.length === 4 ? hex[(i + 1) / 2].repeat(2) : hex.slice(i, i + 2), 16));   // "#abc" or "#aabbcc"
   {
     const btn = $("themeBtn"), meta = document.querySelector('meta[name="theme-color"]');
     const label = () => btn && btn.setAttribute("aria-label", DARK ? "Switch to light mode" : "Switch to dark mode");
@@ -32,46 +34,28 @@
   }
   const yr = $("yr"); if (yr) yr.textContent = new Date().getFullYear();
 
-  // ---------------- hero: colourful water molecules fly across and dodge the cursor ----------------
+  // ---------------- hero: glossy water molecules tumble across and dodge the cursor ----------------
   {
     const cv = $("field"), hero = $("home");
     if (cv && cv.getContext) {
-      const ctx = cv.getContext("2d");
-      let W = 0, H = 0, dpr = 1, P = [], mouse = { x: -1e4, y: -1e4 }, vis = true, sprites = [];
-      // one pre-rendered water sprite per colour: theme crimson, deep blue and gold O, lighter-tinted H of the same hue
-      let HUES = [];
-      const mix = (h, w, f) => { const a = parseInt(h.slice(1), 16), b = parseInt(w.slice(1), 16);
-        const c = [16, 8, 0].map(k => Math.round(((a >> k) & 255) * (1 - f) + ((b >> k) & 255) * f));
-        return `rgb(${c[0]},${c[1]},${c[2]})`; };
-      const OC = { length: 5 };
-      function sprite(hue) {
-        const s = document.createElement("canvas"), R = 64; s.width = s.height = R * 2;
-        const g = s.getContext("2d"), ball = (x, y, r, a, b, c) => {
-          const gr = g.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
-          gr.addColorStop(0, a); gr.addColorStop(.5, b); gr.addColorStop(1, c);
-          g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill();
-        };
-        g.shadowColor = DARK ? "rgba(0,0,0,.45)" : "rgba(60,40,20,.25)"; g.shadowBlur = 6; g.shadowOffsetY = 2;   // soft depth, no neon glow
-        const ang = 104.5 / 2 * Math.PI / 180, d = 24;          // H–O–H angle 104.5°
-        const h0 = mix(hue, "#ffffff", .85), h1 = mix(hue, "#ffffff", .45), h2 = mix(hue, "#0b0f14", .35);
-        ball(R - Math.sin(ang) * d, R + Math.cos(ang) * d - 8, 11, h0, h1, h2);
-        ball(R + Math.sin(ang) * d, R + Math.cos(ang) * d - 8, 11, h0, h1, h2);
-        ball(R, R - 8, 19, mix(hue, "#ffffff", .6), hue, mix(hue, "#0b0f14", .45));
-        return s;
-      }
+      const ctx = cv.getContext("2d"), { norm, perp, spin, rand } = Atoms;
+      let W = 0, H = 0, res = 1, q = 1, slow = 0, last = 0, P = [], text = null, mouse = { x: -1e4, y: -1e4 }, vis = true;
       const make = () => {
-        const n = Math.round(Math.max(22, Math.min(70, W * H / 15000)));
+        const n = Math.round(Math.max(14, Math.min(54, W * H / 21000)));
+        const t = hero.querySelector(".hero-text").getBoundingClientRect(), c = cv.getBoundingClientRect();
+        text = { x0: t.left - c.left, x1: t.right - c.left, y0: t.top - c.top, y1: t.bottom - c.top };
         P = Array.from({ length: n }, () => {
           const z = Math.random();                              // depth: 0 far, 1 near
-          const sp = .25 + z * .9;
-          return { x: Math.random() * W, y: Math.random() * H, z, s: .2 + z * .28,
-                   vx: sp * (.6 + Math.random() * .4), vy: sp * (Math.random() - .5) * .5, bx: 0, by: 0,
-                   a: Math.random() * 6.28, va: (Math.random() - .5) * .03, k: Math.floor(Math.random() * OC.length) };
+          const sp = .25 + z * .9, u = rand();
+          return { x: Math.random() * W, y: Math.random() * H, z, s: 6.5 + z * z * 13,      // s: pixels per ångström
+                   vx: sp * (.6 + Math.random() * .4), vy: sp * (Math.random() - .5) * .5, bx: 0, by: 0, ph: Math.random() * 6.28,
+                   u, p: perp(u, rand()), k: rand(), va: .004 + Math.random() * .012 };
         }).sort((a, b) => a.z - b.z);
       };
-      const size = () => {
-        dpr = Math.min(devicePixelRatio || 1, 2);
-        W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); make(); if (still) draw();
+      const size = (keep) => {
+        W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return;
+        res = Math.min(Math.max(devicePixelRatio || 1, 1.5), 2, Math.sqrt(4.5e6 / (W * H))) * q;     // smooth edges, capped on very large screens
+        cv.width = Math.round(W * res); cv.height = Math.round(H * res); ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0); if (keep !== true) make(); if (still) draw();
       };
       function draw() {
         ctx.clearRect(0, 0, W, H);
@@ -81,20 +65,27 @@
           if (d2 < 12000) { ctx.strokeStyle = BLUE; ctx.globalAlpha = (1 - d2 / 12000) * (DARK ? .3 : .22); ctx.lineWidth = 1; ctx.setLineDash([2, 5]); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
         }
         ctx.setLineDash([]); ctx.globalAlpha = 1;
-        for (const p of P) {
-          const sz = 128 * p.s;
-          ctx.globalAlpha = (DARK ? .5 : .55) + p.z * .4;
-          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.drawImage(sprites[p.k], -sz / 2, -sz / 2, sz, sz); ctx.restore();
-        }
-        ctx.globalAlpha = 1;
+        // molecules fade back while they pass behind the words, so the text stays easy to read
+        const behind = p => Math.max(0, Math.min(1, 1 + Math.min(p.x - text.x0, text.x1 - p.x, p.y - text.y0, text.y1 - p.y) / 40));
+        const balls = [];
+        P.forEach((p, i) => {
+          const from = balls.length, far = .55 * (1 - p.z), fog = far + (.74 - far) * behind(p);
+          for (const a of Atoms.water([0, 0, 0], p.u, p.p)) balls.push({ x: p.x + a.x * p.s, y: p.y + a.y * p.s, z: a.z * p.s + (i - P.length / 2) * 40,
+            r: Atoms.R[a.e] * p.s, c: Atoms.C[a.e], fog, from, n: 3 });
+        });
+        Atoms.draw(ctx, W, H, res, balls, [], rgb(BG));
       }
-      function step() {
+      function step(now) {
         if (vis) {
+          const gap = now - last; last = now;                   // slow graphics: draw at a lower resolution
+          slow = gap > 40 && gap < 1000 ? slow + 1 : Math.max(0, slow - 1);
+          if (slow > 30 && q > .5) { q *= .72; slow = 0; size(true); }
           for (const p of P) {
             const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy, R2 = 26000;
-            if (d2 < R2) { const f = (1 - d2 / R2) * (1.1 + p.z), d = Math.sqrt(d2) || 1; p.bx += dx / d * f; p.by += dy / d * f; p.va += (Math.random() - .5) * .02; }
-            p.bx *= .92; p.by *= .92; p.va = Math.max(-.06, Math.min(.06, p.va * .995));
-            p.x += p.vx + p.bx; p.y += p.vy + p.by + Math.sin(performance.now() / 900 + p.a) * .15; p.a += p.va;
+            if (d2 < R2) { const f = (1 - d2 / R2) * (1.1 + p.z), d = Math.sqrt(d2) || 1; p.bx += dx / d * f; p.by += dy / d * f; p.va += .002; }
+            p.bx *= .92; p.by *= .92; p.va = Math.min(.09, p.va > .016 ? p.va * .985 : p.va);
+            p.x += p.vx + p.bx; p.y += p.vy + p.by + Math.sin(performance.now() / 900 + p.ph) * .15;
+            p.u = norm(spin(p.u, p.k, p.va)); p.p = perp(p.u, spin(p.p, p.k, p.va));
             if (p.x > W + 50) { p.x = -50; p.y = Math.random() * H; } if (p.x < -60) p.x = W + 50;
             if (p.y < -50) p.y = H + 50; if (p.y > H + 50) p.y = -50;
           }
@@ -103,15 +94,14 @@
         } else looping = false;
       }
       let looping = !still;
-      const paint = () => { HUES = [ACC, BLUE, GOLD, ACC, BLUE]; sprites = HUES.map(sprite); if (still) draw(); };
-      paint(); document.addEventListener("themechange", paint);
+      if (still) for (const ev of ["themechange", "atomsready"]) document.addEventListener(ev, draw);
       hero.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; });
       hero.addEventListener("pointerleave", () => { mouse = { x: -1e4, y: -1e4 }; });
       hero.addEventListener("pointerdown", e => {                // tap or click: a burst pushes nearby molecules away
         const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
-        for (const p of P) { const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy) || 1; if (d < 260) { const f = (1 - d / 260) * 14; p.bx += dx / d * f; p.by += dy / d * f; p.va += (Math.random() - .5) * .3; } }
+        for (const p of P) { const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy) || 1; if (d < 260) { const f = (1 - d / 260) * 14; p.bx += dx / d * f; p.by += dy / d * f; p.va += .05; } }
       });
-      new ResizeObserver(size).observe(cv);
+      new ResizeObserver(() => size()).observe(cv);
       new IntersectionObserver(es => {
         vis = es[0].isIntersecting;
         if (vis && !looping && !still) { looping = true; requestAnimationFrame(step); }
@@ -136,34 +126,20 @@
   }
 
   // ---------------- hydration-shell lab ----------------
+  // A small 3D model in ångströms: real ion–oxygen distances, real water geometry, drawn by atoms.js on the canvas behind the labels.
   {
-    const svg = $("shell"), molsG = $("mols"), bulkG = $("bulk");
-    const exLabel = $("exLabel"), ring = $("ring"), note = $("shellNote"), shellLabel = $("shellLabel");
-    const C = { x: 300, y: 270 };
+    const svg = $("shell"), cv = $("shellGl"), exLabel = $("exLabel"), note = $("shellNote"), shellLabel = $("shellLabel");
+    const { norm, perp, spin, rand } = Atoms;
+    const VW = 600, VH = 560, C = { x: 300, y: 260 }, PX = 50;      // PX: drawing units per ångström
     const ION = {
-      Mg: { n: 6, rs: 150, ri: 56, grad: "url(#gMg)", txt: "#FFFFFF", base: 5.2, Ea: 10.5,
+      Mg: { n: 6, rs: 2.09, ri: 0.92, bulk: [4.1, 4.9], base: 5.2, Ea: 10.5,
             note: "Mg²⁺ grips six waters so tightly that in real water each stays about a microsecond." },
-      Ca: { n: 8, rs: 172, ri: 70, grad: "url(#gCa)", txt: "#3A2A05", base: 1.4, Ea: 2.5,
+      Ca: { n: 8, rs: 2.46, ri: 1.18, bulk: [4.4, 4.95], base: 1.4, Ea: 2.5,
             note: "Ca²⁺ is bigger and looser: seven or eight waters, swapped in about a nanosecond." },
     };
+    const SQ = .86;                                                  // the bulk ring is a little wider than tall
     let ion = "Mg", T = 298, swaps = 0;
 
-    function water(parent) {
-      const g = el("g");
-      const h1 = el("circle", { r: 9, fill: "url(#gH)" }), h2 = el("circle", { r: 9, fill: "url(#gH)" });
-      const o = el("circle", { r: 17, fill: "url(#gO)" });
-      g.append(h1, h2, o); parent.append(g);
-      return { g, h1, h2, o, ph: Math.random() * 6.283, z: 0 };
-    }
-    function place(m, x, y, z, dir, op) {
-      const s = 0.72 + 0.28 * (z + 1) / 2, a1 = dir - 0.95, a2 = dir + 0.95;
-      m.g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})`);
-      m.h1.setAttribute("cx", (Math.cos(a1) * 19).toFixed(1)); m.h1.setAttribute("cy", (Math.sin(a1) * 19).toFixed(1));
-      m.h2.setAttribute("cx", (Math.cos(a2) * 19).toFixed(1)); m.h2.setAttribute("cy", (Math.sin(a2) * 19).toFixed(1));
-      m.g.setAttribute("opacity", (op ?? (0.55 + 0.45 * (z + 1) / 2)).toFixed(2));
-      m.z = z; m.x = x; m.y = y;
-    }
-    const mark = (m, on) => { m.o.setAttribute("stroke", on ? ACC : "none"); m.o.setAttribute("stroke-width", on ? 4 : 0); };
     function dirs(n) {
       if (n === 6) return [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
       const out = [], h = 0.5, r = Math.sqrt(1 - h * h);            // square antiprism
@@ -171,24 +147,16 @@
       for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; out.push([r * Math.cos(a), -h, r * Math.sin(a)]); }
       return out;
     }
+    // one water: oxygen position o, dipole u, in-plane vector p, tumbling axis k, fog (0 clear, 1 gone)
+    const water = () => { const u = rand(); return { o: [0, 0, 0], u, p: perp(u, rand()), k: rand(), w: .3 + Math.random() * .5, ph: Math.random() * 6.283, fog: .58 }; };
+    const FOG = .58;
 
-    const ionG = el("g");
-    ionG.append(el("ellipse", { cx: C.x + 10, cy: C.y + 76, rx: 52, ry: 10, fill: "#000", opacity: 0.25 }));
-    const ionC = el("circle", { cx: C.x, cy: C.y });
-    const ionE = el("circle", { cx: C.x, cy: C.y, fill: "none", style: "stroke:var(--blue2)", "stroke-opacity": 0.5, "stroke-width": 2 });
-    const ionT = el("text", { x: C.x, y: C.y + 10, "text-anchor": "middle", "font-family": "Cambria, Caladea, Times New Roman, Times, serif", "font-size": 30, "font-weight": 700 });
-    ionG.append(ionC, ionE, ionT);
-
-    let slots = [], bulk = [], ex = null, nextAt = 0, last = performance.now();
+    let slots = [], bulk = [], ex = null, nextAt = 0, last = performance.now(), yaw = .5;
     function build() {
-      molsG.textContent = ""; bulkG.textContent = "";
       const I = ION[ion];
-      ionC.setAttribute("r", I.ri); ionC.setAttribute("fill", I.grad); ionE.setAttribute("r", I.ri);
-      ionT.setAttribute("fill", I.txt); ionT.textContent = ion === "Mg" ? "Mg²⁺" : "Ca²⁺";
-      ring.setAttribute("r", I.rs);
-      shellLabel.textContent = `first hydration shell: ${I.n} waters`;
-      slots = dirs(I.n).map(v => ({ v, m: water(molsG) }));
-      bulk = Array.from({ length: 16 }, (_, i) => ({ m: water(bulkG), a: i / 16 * 6.283 + Math.random() * 0.25, r: I.rs + 62 + Math.random() * 38, w: (Math.random() - 0.5) * 0.25 }));
+      shellLabel.textContent = `first hydration shell: ${I.n} waters, ${ion}–O ${I.rs.toFixed(2)} Å`;
+      slots = dirs(I.n).map(v => ({ v, m: water(), fresh: true }));
+      bulk = Array.from({ length: 13 }, (_, i) => ({ m: water(), a: i / 13 * 6.283 + Math.random() * .15, r: I.bulk[0] + Math.random() * (I.bulk[1] - I.bulk[0]), z: -1.4 + Math.random() * 1.6 }));
       ex = null; nextAt = 1.2;
     }
     const speed = () => Math.exp(ION[ion].Ea / 0.0019872 * (1 / 298 - 1 / T));   // rough Arrhenius factor vs 298 K
@@ -202,56 +170,97 @@
     }
     function startSwap() {
       if (ex) return;
-      const si = Math.floor(Math.random() * slots.length);
-      let best = 0, bd = 1e9;
-      const sm = slots[si].m;
-      bulk.forEach((b, i) => { const d = (b.m.x - sm.x) ** 2 + (b.m.y - sm.y) ** 2; if (d < bd) { bd = d; best = i; } });
-      ex = { si, bi: best, t: 0, from: { x: bulk[best].m.x, y: bulk[best].m.y } };
-      mark(sm, true); mark(bulk[best].m, true);
+      // a water near the rim of the picture leaves, so the swap is easy to see
+      const rim = slots.map((_, i) => i).filter(i => Math.abs(slots[i].m.o[2]) < 1.5);
+      const si = rim.length ? rim[Math.floor(Math.random() * rim.length)] : 0, o = slots[si].m.o, a0 = Math.atan2(o[1], o[0]);
+      let best = 0, bd = 1e9, turn = 1;
+      bulk.forEach((b, i) => {                                       // the newcomer waits a little to one side, not straight behind
+        const da = Math.atan2(Math.sin(b.a - a0), Math.cos(b.a - a0)), d = Math.abs(Math.abs(da) - .55);
+        if (d < bd) { bd = d; best = i; turn = da > 0 ? -1 : 1; }
+      });
+      ex = { si, b: bulk[best], from: bulk[best].m.o.slice(), turn, t: 0 };
+    }
+    const ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+    const lerp = (a, b, f) => a + (b - a) * f;
+    function face(m, dir, f) {                                       // turn a water so its oxygen points at the ion
+      m.u = norm([0, 1, 2].map(i => lerp(m.u[i], dir[i], f) + (f < 1 ? 1e-4 : 0))); m.p = perp(m.u, m.p);
+    }
+    let res = 2, slow = 0, seen = 0, box = 0;
+    function resize() {
+      box = svg.clientWidth || VW;
+      const w = Math.round(Math.min(box * Math.max(devicePixelRatio || 1, 2), 1400) * res / 2), h = Math.round(w * VH / VW);
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    }
+    function paint(I) {
+      const ctx = cv.getContext("2d"), k = cv.width / VW;
+      ctx.setTransform(k, 0, 0, k, 0, 0); ctx.clearRect(0, 0, VW, VH);
+      const g = ctx.createRadialGradient(C.x, C.y, 0, C.x, C.y, 235);
+      g.addColorStop(0, BLUE + "2b"); g.addColorStop(1, BLUE + "00"); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+      ctx.strokeStyle = BLUE; ctx.globalAlpha = .4; ctx.lineWidth = 1.5; ctx.setLineDash([4, 7]);
+      ctx.beginPath(); ctx.arc(C.x, C.y, I.rs * PX, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      const atoms = [{ e: ion, x: 0, y: 0, z: 0, r: I.ri, tag: ion }], add = (m, near) => {
+        const from = atoms.length;
+        for (const a of Atoms.water(m.o, m.u, m.p)) { a.fog = m.fog; if (!near) { a.from = from; a.n = 3; } atoms.push(a); }
+      };
+      slots.forEach(s => add(s.m, true)); if (ex) add(ex.b.m, true);
+      const n = atoms.length; atoms.forEach(a => { a.n = n; });      // ion and shell shade and mirror each other
+      bulk.forEach(b => { if (!ex || ex.b !== b) add(b.m, false); });
+      Atoms.draw(ctx, VW, VH, k, Atoms.project(atoms, PX, C.x, C.y), [], rgb(CARD));
     }
     function frame(now) {
-      const dt = Math.min((now - last) / 1000, 0.05); last = now;
-      const I = ION[ion], tt = now / 1000;
-      const jig = 2 + (T - 280) / 120 * 5;
-      const ry = still ? 0.6 : tt * 0.3, rx = 0.45;
-      const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
+      const gap = now - last, dt = Math.min(gap / 1000, 0.05); last = now;
+      if (!still && res > .8 && ++seen > 20) {                       // slow graphics: lower the drawing resolution, not the motion
+        slow = gap > 40 && gap < 1000 ? slow + 1 : Math.max(0, slow - 1);
+        if (slow > 12) { res *= .72; slow = 0; seen = 0; resize(); }
+      }
+      const I = ION[ion], tt = now / 1000, heat = (T - 280) / 120, jig = still ? 0 : .035 + heat * .1;
       if (!still) {
+        yaw += dt * .3;
         nextAt -= dt * Math.pow(speed(), 0.45);
         if (nextAt <= 0 && !ex) { startSwap(); nextAt = I.base * (0.6 + Math.random() * 0.8); }
       }
-      bulk.forEach((b, i) => {
-        if (ex && ex.bi === i) return;
-        if (!still) b.a += b.w * dt;
-        const rr = b.r + Math.sin(tt * 1.3 + b.m.ph) * jig;
-        place(b.m, C.x + Math.cos(b.a) * rr, C.y + Math.sin(b.a) * rr * 0.92, -0.2, b.a + Math.sin(tt + b.m.ph), 0.5);
-      });
+      const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(.45), sx = Math.sin(.45);
+      // bulk water: slow drift, tumbling, and a gentle push apart
+      for (const b of bulk) {
+        if (ex && ex.b === b) continue;
+        const m = b.m;
+        if (!still) {
+          b.a += dt * .035;
+          for (const c of bulk) {
+            if (c === b || (ex && ex.b === c)) continue;
+            const da = Math.atan2(Math.sin(b.a - c.a), Math.cos(b.a - c.a)), d = Math.hypot(da * b.r, b.r - c.r);
+            if (d < 2.1) { b.a += Math.sign(da || 1) * (2.1 - d) * dt * .25; }
+          }
+          b.r += (Math.max(I.bulk[0], Math.min(I.bulk[1], b.r)) - b.r) * dt; b.z += (Math.max(-1.4, Math.min(.2, b.z)) - b.z) * dt;
+          const w = m.w * (1 + heat * 1.6) * dt; m.u = norm(spin(m.u, m.k, w)); m.p = perp(m.u, spin(m.p, m.k, w));
+        }
+        const r = b.r + Math.sin(tt * 1.3 + m.ph) * jig;
+        m.o = [Math.cos(b.a) * r, Math.sin(b.a) * r * SQ, b.z]; m.fog += (FOG - m.fog) * (still ? 1 : Math.min(1, dt * 3));
+      }
       let lab = null;
       slots.forEach((s, i) => {
-        const [x, y, z] = s.v;
-        const x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y1 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
-        const wob = still ? 0 : Math.sin(tt * 2.2 + s.m.ph) * jig;
-        const px = C.x + x1 * (I.rs + wob), py = C.y + y1 * (I.rs + wob), ang = Math.atan2(y1, x1);
-        if (ex && ex.si === i) {
-          const p = ex.t, e = p * p * (3 - 2 * p);
-          const out = I.rs + 95;
-          place(s.m, C.x + x1 * (I.rs + (out - I.rs) * e), C.y + y1 * (I.rs + (out - I.rs) * e), z2, ang, 0.95 - 0.5 * e);
-          const b = bulk[ex.bi];
-          place(b.m, ex.from.x + (px - ex.from.x) * e, ex.from.y + (py - ex.from.y) * e, z2, ang, 0.42 + 0.55 * e);
-          lab = { x: C.x + x1 * (out + 36), y: C.y + y1 * (out + 36) };
-          ex.t += dt / 1.5;
+        const [x, y, z] = s.v, x1 = x * cy + z * sy, z1 = -x * sy + z * cy, m = s.m;
+        const d = [x1, y * cx - z1 * sx, y * sx + z1 * cx], fast = still || s.fresh ? 1 : 1 - Math.exp(-dt * 7);
+        const rr = I.rs + Math.sin(tt * 2.2 + m.ph) * jig, home = d.map(v => v * rr);
+        const sway = still ? d : norm([d[0] + Math.sin(tt * 1.7 + m.ph) * jig * 2, d[1] + Math.cos(tt * 1.4 + m.ph) * jig * 2, d[2]]);
+        s.fresh = false;
+        if (ex && ex.si === i) {                                     // the old water lets go first, then the new one moves in
+          const out = ease(ex.t / .62), inn = ease((ex.t - .34) / .66), b = ex.b, far = (I.bulk[0] + I.bulk[1]) / 2;
+          const a = Math.atan2(d[1], d[0]) + ex.turn * .5 * out, flatR = Math.hypot(d[0], d[1]) * rr;
+          const r = lerp(flatR, far, out);
+          m.o = [Math.cos(a) * r, Math.sin(a) * r * lerp(1, SQ, out), lerp(home[2], Math.min(home[2], 0), out)];
+          m.fog = FOG * ease((out - .5) * 2); face(m, d, fast * (1 - out));
+          const nm = b.m; nm.o = [0, 1, 2].map(q => lerp(ex.from[q], home[q], inn)); nm.fog = lerp(nm.fog, 0, Math.max(inn, dt * 4)); face(nm, d, fast * inn);
+          const far2 = Math.hypot(m.o[0], m.o[1]) || 1, lr = Math.max(far2, 2.2) + 1.65;      // the label sits just outside the leaving water
+          lab = { x: C.x + m.o[0] / far2 * lr * PX, y: C.y + m.o[1] / far2 * lr * PX + 6 };
+          ex.t += dt / 2.1;
           if (ex.t >= 1) {
-            const leaver = s.m; s.m = b.m; b.m = leaver;
-            mark(s.m, false); mark(b.m, false);
-            molsG.append(s.m.g); bulkG.append(b.m.g);
-            b.a = Math.atan2(leaver.y - C.y, leaver.x - C.x); b.r = Math.hypot(leaver.x - C.x, (leaver.y - C.y) / 0.92);
+            s.m = nm; b.m = m; b.a = Math.atan2(m.o[1] / SQ, m.o[0]); b.r = Math.hypot(m.o[0], m.o[1] / SQ); b.z = m.o[2];
             ex = null; swaps++; $("swapN").textContent = swaps;
           }
-        } else place(s.m, px, py, z2, ang);
+        } else { m.o = home; m.fog += (0 - m.fog) * fast; face(m, sway, fast); }
       });
-      const back = slots.filter(s => s.m.z < 0).sort((a, b) => a.m.z - b.m.z);
-      const front = slots.filter(s => s.m.z >= 0).sort((a, b) => a.m.z - b.m.z);
-      back.forEach(s => molsG.append(s.m.g)); molsG.append(ionG); front.forEach(s => molsG.append(s.m.g));
-      if (ex && ex.bi !== undefined) molsG.append(bulk[ex.bi].m.g);
+      paint(I);
       if (lab) {
         exLabel.setAttribute("x", Math.max(60, Math.min(540, lab.x)).toFixed(0));
         exLabel.setAttribute("y", Math.max(28, Math.min(488, lab.y)).toFixed(0));
@@ -260,20 +269,23 @@
       if (!still && labVis) requestAnimationFrame(frame); else running = false;
     }
     let labVis = true, running = true;
-    if (svg) {
+    if (svg && cv) {
+      const redraw = () => { if (still) frame(performance.now()); };
       new IntersectionObserver(es => {                            // pause the animation while the lab is off screen
         labVis = es[0].isIntersecting;
-        if (labVis && !running && !still) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+        if (labVis && !running && !still) { running = true; last = performance.now(); seen = 0; requestAnimationFrame(frame); }
       }).observe(svg);
-      build(); caption();
+      build(); caption(); resize();
+      new ResizeObserver(() => { resize(); redraw(); }).observe(svg);
+      for (const ev of ["themechange", "atomsready"]) document.addEventListener(ev, redraw);
       const setIon = k => {
         ion = k; $("ionMg").setAttribute("aria-pressed", String(k === "Mg")); $("ionCa").setAttribute("aria-pressed", String(k === "Ca"));
-        build(); caption(); if (still) frame(performance.now());
+        build(); caption(); redraw();
       };
       $("ionMg").addEventListener("click", () => setIon("Mg"));
       $("ionCa").addEventListener("click", () => setIon("Ca"));
       $("tempK").addEventListener("input", e => { T = +e.target.value; $("tempOut").textContent = `${T} K`; caption(); });
-      svg.addEventListener("click", () => { startSwap(); if (still) { ex = null; } });
+      svg.addEventListener("click", () => { if (!still) startSwap(); });
       requestAnimationFrame(frame);
     }
   }
@@ -427,10 +439,44 @@
         ["B.E. thesis · 2023", "Algae to biofuels: does it pay?", "Techno-economics of turning algal biomass into biodiesel and bioethanol."],
         ["Internship · 2020", "Running a brewery", "Wort, yeast, CO₂ and wastewater quality checks at Gorkha Brewery."] ] },
     ];
+    // the two atomic scales are real structures drawn by atoms.js; both return balls (and sticks) in a 300 × 300 frame
+    const model = {
+      ion: () => {                                                   // [Mg(H2O)6]2+: octahedral, Mg–O 2.09 Å, hydrogens facing out
+        const atoms = [{ e: "Mg", x: 0, y: 0, z: 0, r: .92, tag: "Mg" }];
+        [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].forEach((v, i) => {
+          const t = d => Atoms.spin(Atoms.spin(d, [0, 1, 0], .62), [1, 0, 0], .5), u = t(v), p = t([v[1], v[2], v[0]]);
+          atoms.push(...Atoms.water(u.map(q => q * 2.09), u, p));
+        });
+        atoms.forEach(a => { a.n = atoms.length; });
+        return [Atoms.project(atoms, 41, 150, 150), []];
+      },
+      nano: () => {                                                  // graphene sheet above a (5,5) carbon nanotube, C–C 1.42 Å
+        const CC = 1.42, a = CC * Math.sqrt(3), atoms = [], tube = [];
+        const sheet = (f, W, H, list) => { for (let i = -14; i < 15; i++) for (let j = -14; j < 15; j++) for (const b of [0, CC]) {
+          const x = (i + (j & 1) / 2) * a, y = j * 1.5 * CC + b - .36; if (Math.abs(x) < W && y >= -H && y < H) list.push(f(x, y)); } };
+        const turn = (v, rx, rz) => Atoms.spin(Atoms.spin(v, [1, 0, 0], rx), [0, 0, 1], rz);
+        sheet((x, y) => { const v = turn([x, y, .22 * Math.sin(x * .55 + y * .3)], 1.02, -.16); return { e: "C", x: v[0] + .2, y: v[1] - 5, z: v[2], r: .4 }; }, 8.6, 8.2, atoms);
+        const N = 5, per = N * 3 * CC, rad = per / 6.28318;          // rolled along the armchair direction
+        sheet((x, y) => { const t = y / rad, v = turn(Atoms.spin([x, rad * Math.sin(t), rad * Math.cos(t)], [0, 1, 0], .42), .12, -.16); return { e: "C", x: v[0], y: v[1] + 5, z: v[2], r: .4 }; }, 9, per / 2 + .001, tube);
+        const sticks = [], out = [];
+        const near = (p, q) => p !== q && Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) < CC * 1.16;
+        const trim = g => { const k = g.filter(p => g.filter(q => near(p, q)).length > 1); return k.length < g.length ? trim(k) : k; };   // no dangling carbons
+        for (const g of [atoms, tube].map(trim)) {
+          const from = out.length, balls = Atoms.project(g.map(q => ({ ...q, from, n: g.length, fog: Math.max(0, -q.z) * .045 })), 13.4, 150, 146, 620); out.push(...balls);
+          g.forEach((p, i) => g.forEach((q, j) => { if (j > i && near(p, q)) sticks.push({ a: balls[i], b: balls[j], r: 2.4, c: Atoms.C.bond, fog: (balls[i].fog + balls[j].fog) / 2 }); }));
+        }
+        return [out, sticks];
+      },
+    };
+    const render = key => {
+      const cv = document.createElement("canvas"), px = Math.round(Math.max(300, $("scaleArt").clientWidth) * Math.max(2, devicePixelRatio || 1));
+      cv.width = cv.height = Math.min(px, 1200);
+      const ctx = cv.getContext("2d"), k = cv.width / 300; ctx.setTransform(k, 0, 0, k, 0, 0);
+      Atoms.draw(ctx, 300, 300, k, ...model[key](), rgb(CARD));
+      return cv;
+    };
     // drawings in the site palette: crimson accent, blue and soft structure
-    const art = () => { const T = ACC, L = LINE2, I2 = DARK ? "#E9E4DA" : "#FFFFFF", S2 = SOFT, B = BLUE, D = DARK ? "#262B40" : "#EFE7DA", F = DARK ? "#1B1F30" : "#FFFFFF"; return {
-      ion: `<svg viewBox="0 0 300 300"><defs><radialGradient id="aIon" cx="35%" cy="30%"><stop offset="0" stop-color="${DARK ? "#E3EBFC" : "#D6E0F5"}"/><stop offset="1" stop-color="${B}"/></radialGradient></defs><circle cx="150" cy="150" r="100" fill="none" stroke="${T}" stroke-opacity=".35" stroke-dasharray="4 7"/><circle cx="150" cy="150" r="46" fill="url(#aIon)"/>${[0,1,2,3,4,5].map(i => { const a = i * Math.PI / 3, x = 150 + Math.cos(a) * 100, y = 150 + Math.sin(a) * 100; return `<circle cx="${x}" cy="${y}" r="21" fill="${T}"/><circle cx="${x + Math.cos(a - .9) * 24}" cy="${y + Math.sin(a - .9) * 24}" r="10" fill="${I2}"/><circle cx="${x + Math.cos(a + .9) * 24}" cy="${y + Math.sin(a + .9) * 24}" r="10" fill="${I2}"/>`; }).join("")}</svg>`,
-      nano: `<svg viewBox="0 0 300 300"><g stroke="${T}" stroke-width="2.5" fill="none" opacity=".85">${Array.from({ length: 6 }, (_, r) => Array.from({ length: 6 }, (_, c) => { const x = 30 + c * 48 + (r % 2) * 24, y = 30 + r * 42; return `<path d="M${x} ${y - 16} l14 8 v16 l-14 8 l-14 -8 v-16 z"/>`; }).join("")).join("")}</g><rect x="40" y="196" width="220" height="56" rx="28" fill="${F}" stroke="${S2}" stroke-width="2.5"/><g stroke="${S2}" stroke-width="2" opacity=".6">${Array.from({ length: 9 }, (_, i) => `<path d="M${64 + i * 22} 200 v48"/>`).join("")}</g></svg>`,
+    const art = () => { const T = ACC, L = LINE2, S2 = SOFT, D = DARK ? "#262B40" : "#EFE7DA", F = DARK ? "#1B1F30" : "#FFFFFF"; return {
       pore: `<svg viewBox="0 0 300 300"><path d="M60 90 C 90 30, 220 30, 245 95 S 260 240, 170 255 S 20 210, 60 90 Z" fill="${D}" stroke="${L}" stroke-width="2"/><g fill="${D}">${[[110,110,22],[175,95,16],[200,160,26],[130,180,18],[95,150,12],[165,215,14]].map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g><g fill="${T}">${[[110,110],[200,160],[130,180],[30,60],[270,70],[260,250],[40,250],[175,95]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="6"/>`).join("")}</g><text x="150" y="290" text-anchor="middle" fill="${S2}" font-size="14" font-family="ui-monospace,Menlo,Consolas,monospace">dye molecules trapped in pores</text></svg>`,
       sun: `<svg viewBox="0 0 300 300"><circle cx="230" cy="70" r="32" fill="none" stroke="${T}" stroke-width="4"/><g stroke="${T}" stroke-width="4" stroke-linecap="round">${Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `<path d="M${230 + Math.cos(a) * 44} ${70 + Math.sin(a) * 44} L${230 + Math.cos(a) * 56} ${70 + Math.sin(a) * 56}"/>`; }).join("")}</g><path d="M40 230 L170 150 L230 190 L100 270 Z" fill="${F}" stroke="${S2}" stroke-width="2.5"/><g stroke="${S2}" stroke-width="1.5" opacity=".6"><path d="M72 250 L200 170"/><path d="M58 240 L186 160"/><path d="M86 260 L214 180"/></g><rect x="200" y="225" width="70" height="46" rx="14" fill="${T}" opacity=".85"/></svg>`,
       column: `<svg viewBox="0 0 300 300"><rect x="120" y="30" width="60" height="240" rx="30" fill="${F}" stroke="${S2}" stroke-width="2.5"/><g stroke="${T}" stroke-width="2.5">${Array.from({ length: 7 }, (_, i) => `<path d="M128 ${70 + i * 28} H172"/>`).join("")}</g><path d="M180 60 H240 V118" fill="none" stroke="${S2}" stroke-width="5"/><path d="M60 200 H120" stroke="${S2}" stroke-width="5"/><circle cx="240" cy="140" r="22" fill="none" stroke="${T}" stroke-width="4"/></svg>`,
@@ -445,14 +491,14 @@
         if (i === curI) return; curI = i;
         const s = S[i]; range.value = i; range.setAttribute("aria-valuetext", s.name);
         $("scaleGhost").textContent = s.tick;
-        $("scaleName").textContent = s.name; $("scaleArt").innerHTML = art()[s.art];
+        $("scaleName").textContent = s.name; if (model[s.art]) $("scaleArt").replaceChildren(render(s.art)); else $("scaleArt").innerHTML = art()[s.art];
         $("cards").innerHTML = s.cards.map(([k, h, p]) => `<article class="spot"><p class="pill">${esc(k)}</p><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join("");
         [...ticks.children].forEach((li, j) => li.classList.toggle("on", j === i));
       };
       range.addEventListener("input", () => show(+range.value));
       ticks.addEventListener("click", e => { const li = e.target.closest("li"); if (li) show(+li.dataset.i); });
       show(0);
-      document.addEventListener("themechange", () => { const i = curI; curI = -1; show(i); });
+      for (const ev of ["themechange", "atomsready"]) document.addEventListener(ev, () => { const i = curI; curI = -1; show(i); });
       addEventListener("claude:export", e => e.detail?.setRows?.("#cards", S.flatMap(s => s.cards.map(([k, h, p]) => ({ Scale: s.tick, Project: h, When: k, About: p })))));
     }
   }

@@ -7,7 +7,8 @@ Hand-written static site (HTML, CSS, plain JavaScript; no build step, no librari
 - `index.html`: all page content
 - `css/site.css`: styles, including the four-colour key (simulation, AI agents, process engineering, lab research)
 - `js/site.js`: the interactive parts (hydration-shell lab, Gaussian-process agent demo, scale explorer, journey route, poster viewer)
-- `img/`: poster images, social-share card (`og-card.jpg`) and touch icon; `files/`: CV
+- `js/atoms.js`: draws the glossy atoms and molecules (ray-traced spheres in WebGL2, with a plain 2D fallback)
+- `img/`: poster images, social-share card (`og-card.jpg`) and touch icon, the 404 page's water molecule; `files/`: CV
 - `favicon.svg`, `404.html`, `robots.txt`, `sitemap.xml`: site plumbing for browsers, GitHub Pages and search engines
 
 Printing the page (or saving it as PDF) gives a clean résumé-style version: the interactive demos are hidden and every journey entry is shown.
