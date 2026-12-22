@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI agents · Bishal Lamichhane</title>
+<meta name="description" content="AI agents that learn from failed molecular simulations, with a forecaster demo you can play with.">
+<meta name="theme-color" content="#FBF8F3">
+<meta name="author" content="Bishal Lamichhane">
+<link rel="canonical" href="https://bishal727.github.io/agents.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bishal Lamichhane">
+<meta property="og:title" content="AI agents · Bishal Lamichhane">
+<meta property="og:description" content="AI agents that learn from failed molecular simulations, with a forecaster demo you can play with.">
+<meta property="og:url" content="https://bishal727.github.io/agents.html">
+<meta property="og:image" content="https://bishal727.github.io/img/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bishal Lamichhane: a magnesium ion surrounded by six water molecules, next to the name and research summary.">
+<meta name="twitter:card" content="summary_large_image">
+<script>(function(){try{var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#11131D":"#FBF8F3";}catch(e){}})();</script>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="brand" href="index.html"><span class="mono" aria-hidden="true">BL</span>Bishal Lamichhane</a>
+  <nav class="scroll" aria-label="Pages">
+    <a href="research.html">Research</a>
+    <a href="agents.html" aria-current="page">AI agents</a>
+    <a href="projects.html">Projects</a>
+    <a href="journey.html">Journey</a>
+    <a href="toolbox.html">Toolbox</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <button class="theme" id="themeBtn" type="button" aria-label="Switch to dark mode" title="Dark / light mode">
+    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+  </button>
+</header>
+
+<main id="main" tabindex="-1">
+
+<section class="band page">
+  <div class="wrap agents-grid">
+    <div class="agents-text">
+      <p class="eyebrow">AI agents · CPE 715 project, 2026</p>
+      <h1>Learning from failure</h1>
+      <p>A simulation can run for days and still come out wrong. Two agents learn from the failed runs so the next one is more likely to work.</p>
+      <ol class="agent-list">
+        <li><b>The forecaster</b><span>Predicts a result, with an error bar, before the run starts.</span></li>
+        <li><b>The detective</b><span>Compares good and bad runs to find what went wrong.</span></li>
+      </ol>
+      <p class="note">Tested on a system with a known answer: blind predictions all landed inside the error bars.</p>
+    <p class="next"><a class="btn line" href="projects.html">Next: Projects <span aria-hidden="true">→</span></a></p>
+    </div>
+    <div class="play spot">
+      <div class="play-head">
+        <h2>Play: find the good zone</h2>
+        <p>Click the chart to run a simulation there, or let the agent choose. The shaded band is what it believes so far.</p>
+      </div>
+      <svg id="gp" role="img" aria-label="Interactive chart: simulation results against a parameter, with the agent's prediction and uncertainty band."></svg>
+      <div class="legend" aria-hidden="true"><span><i class="lg-good"></i>good run</span><span><i class="lg-bad"></i>failed run</span><span><i class="lg-band"></i>95 % belief</span></div>
+      <div class="play-ctl">
+        <button type="button" id="agentBtn" class="btn solid sm">Let the agent choose</button>
+        <button type="button" id="autoBtn" class="btn ghost sm">Auto-play 5 runs</button>
+        <button type="button" id="resetBtn" class="btn ghost sm">Start over</button>
+        <label class="chk" for="truthChk"><input type="checkbox" id="truthChk"> Show the hidden truth</label>
+        <p class="score" id="score">Runs 0 · good results 0</p>
+      </div>
+      <p class="tiny">A toy problem with a made-up curve, to show how the forecaster works.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="band contact" id="contact">
+  <div class="wrap">
+    <h2>Say hello</h2>
+    <ul class="links">
+      <li><a href="mailto:bishallamichhane09@gmail.com">bishallamichhane09@gmail.com</a><button type="button" class="copy" id="copyMail">Copy</button></li>
+      <li><a href="https://www.linkedin.com/in/bishal-lamichhane-8785a9211">LinkedIn</a></li>
+      <li><a href="https://github.com/bishal727">GitHub</a></li>
+      <li><a href="files/Bishal_Lamichhane_CV.pdf" download>CV (PDF)</a></li>
+    </ul>
+    <p class="foot">© <span id="yr">2026</span> Bishal Lamichhane · Lawrence, Kansas</p>
+  </div>
+</footer>
+
+<script src="js/site.js"></script>
+</body>
+</html>
