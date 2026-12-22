@@ -1,8 +1,9 @@
 // Bishal Lamichhane personal site. Nepal palette (crimson + deep blue), light and dark themes.
-// Atoms and molecules are drawn by js/atoms.js, which loads first.
-// Parts: hero molecule field, rotating tagline, hydration-shell lab, count-up facts, spotlight/tilt cards,
+// Shared by every page: each part runs only where its elements exist.
+// Atoms and molecules are drawn by js/atoms.js, which loads first on the pages that show them (home, projects).
+// Parts: hero molecule field, rotating tagline, hydration-shell lab, spotlight/tilt cards,
 // Gaussian-process agent demo, scale explorer, journey route, clickable toolbox, terminal,
-// poster lightbox, scroll progress, reveal-on-scroll, nav highlight. Plain JS, no libraries.
+// poster lightbox, reveal-on-scroll. Plain JS, no libraries.
 {
   const $ = id => document.getElementById(id);
   const NS = "http://www.w3.org/2000/svg";
@@ -127,7 +128,7 @@
 
   // ---------------- hydration-shell lab ----------------
   // A small 3D model in ångströms: real ion–oxygen distances, real water geometry, drawn by atoms.js on the canvas behind the labels.
-  {
+  if ($("shell")) {
     const svg = $("shell"), cv = $("shellGl"), exLabel = $("exLabel"), note = $("shellNote"), shellLabel = $("shellLabel");
     const { norm, perp, spin, rand } = Atoms;
     const VW = 600, VH = 560, C = { x: 300, y: 260 }, PX = 50;      // PX: drawing units per ångström
@@ -290,22 +291,6 @@
     }
   }
 
-  // ---------------- count-up numbers ----------------
-  {
-    const nums = [...document.querySelectorAll(".count")];
-    if (nums.length && !still) {
-      nums.forEach(n => { n.textContent = "0"; });
-      const io = new IntersectionObserver(es => es.forEach(e => {
-        if (!e.isIntersecting) return;
-        io.unobserve(e.target);
-        const to = +e.target.dataset.to, t0 = performance.now();
-        const tick = now => { const p = Math.min((now - t0) / 1100, 1); e.target.textContent = Math.round(to * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(tick); };
-        requestAnimationFrame(tick);
-      }), { threshold: .6 });
-      nums.forEach(n => io.observe(n));
-    }
-  }
-
   // ---------------- spotlight + gentle tilt ----------------
   {
     document.addEventListener("pointermove", e => {
@@ -322,7 +307,7 @@
         });
         c.addEventListener("pointerleave", () => { c.style.removeProperty("--ry"); c.style.removeProperty("--rx"); });
       });
-      tilt(".pillars article", 8); tilt(".poster-thumb", 12);
+      tilt(".pillars a", 8); tilt(".poster-thumb", 12);
     }
   }
 
@@ -419,8 +404,8 @@
   {
     const S = [
       { tick: "1 Å", sub: "ions", name: "Ångström scale: ions and their water", art: "ion", cards: [
-        ["Simulation · 2025 –", "Better models of metal ions", "More faithful computer models of how Mg²⁺ and Ca²⁺ behave in water and around biomolecules. First results are in the case study above."],
-        ["AI agents · 2026", "AI agents that learn from failure", "A forecaster and a detective that make molecular simulations more reliable. Try it above."] ] },
+        ["Simulation · 2025 –", "Better models of metal ions", "More faithful computer models of how Mg²⁺ and Ca²⁺ behave in water and around biomolecules. See the first results.", "research.html"],
+        ["AI agents · 2026", "AI agents that learn from failure", "A forecaster and a detective that make molecular simulations more reliable. Try the demo.", "agents.html"] ] },
       { tick: "1 nm", sub: "nanomaterials", name: "Nanometre scale: carbon nanomaterials", art: "nano", cards: [
         ["Lab research · 2023", "Graphene in perovskite films", "Graphene-based nanomaterials made and characterized, then built into perovskite films for better transport and stability."],
         ["Lab research · 2022 – 2023", "Carbon nanotube composites", "Nanotubes grown from several carbon sources and added to glass-fibre composites to make them stronger."] ] },
@@ -492,7 +477,7 @@
         const s = S[i]; range.value = i; range.setAttribute("aria-valuetext", s.name);
         $("scaleGhost").textContent = s.tick;
         $("scaleName").textContent = s.name; if (model[s.art]) $("scaleArt").replaceChildren(render(s.art)); else $("scaleArt").innerHTML = art()[s.art];
-        $("cards").innerHTML = s.cards.map(([k, h, p]) => `<article class="spot"><p class="pill">${esc(k)}</p><h3>${esc(h)}</h3><p>${esc(p)}</p></article>`).join("");
+        $("cards").innerHTML = s.cards.map(([k, h, p, to]) => `<article class="spot"><p class="pill">${esc(k)}</p><h3>${to ? `<a href="${to}">${esc(h)}</a>` : esc(h)}</h3><p>${esc(p)}</p></article>`).join("");
         [...ticks.children].forEach((li, j) => li.classList.toggle("on", j === i));
       };
       range.addEventListener("input", () => show(+range.value));
@@ -584,12 +569,12 @@
         help: () => [["c", "Commands:"], ["", "  whoami      who I am\n  about       a short story\n  projects    things I have built\n  skills      my toolbox\n  agents      the AI agents project\n  journey     where I have been\n  languages   what I speak\n  poster      my latest poster\n  contact     how to reach me\n  cv          download my CV\n  squeue      what I am running\n  clear       clean the screen"]],
         whoami: () => [["", "Bishal Lamichhane: chemical engineer, Ph.D. student at the University of Kansas.\nMolecular simulation + AI agents for more reliable computational models."]],
         about: () => [["", "Brewery tanks in Nepal → hydrogen plants in Japan → single ions on a supercomputer in Kansas.\nSame engineer, twelve orders of magnitude apart."]],
-        projects: () => [["", "• Better models of metal ions in water (Ph.D., first results in section 03)\n• AI agents that learn from failed simulations (CPE 715)\n• Hydrogen from city gas: PFDs, P&IDs, balances (IMAC Engineering, Japan)\n• Solar heat for cold climates (KOICA project, Kathmandu University)\n• Biochar against dye effluents · carbon nanotube composites · graphene in perovskites\n• Algae to biofuels: techno-economics (B.E. thesis)"], ["m", "Tip: scroll up to the projects explorer and drag the scale bar."]],
+        projects: () => [["", "• Better models of metal ions in water (Ph.D., see the Research page)\n• AI agents that learn from failed simulations (CPE 715)\n• Hydrogen from city gas: PFDs, P&IDs, balances (IMAC Engineering, Japan)\n• Solar heat for cold climates (KOICA project, Kathmandu University)\n• Biochar against dye effluents · carbon nanotube composites · graphene in perovskites\n• Algae to biofuels: techno-economics (B.E. thesis)"], ["m", "Tip: drag the scale bar on the Projects page."]],
         skills: () => [["", "simulation   molecular dynamics · quantum chemistry · HPC and Slurm\ncode         Python · MATLAB · C and C++\nAI           machine learning · Gaussian processes · AI coding agents\nprocess      Aspen Plus · Polymath · PFD and P&ID · heat and material balances · AutoCAD"]],
-        agents: () => [["", "Agent 1, the forecaster: a Gaussian process predicts a run's result with an error bar.\nAgent 2, the detective: reads structures in good and bad runs and finds what went wrong."], ["m", "Play with the forecaster in section 02."]],
+        agents: () => [["", "Agent 1, the forecaster: a Gaussian process predicts a run's result with an error bar.\nAgent 2, the detective: reads structures in good and bad runs and finds what went wrong."], ["m", "Play with the forecaster on the AI agents page."]],
         journey: () => [["", "2018–2023  Nepal   B.E. Chemical Engineering, labs, brewery internship\n2024–2025  Japan   Chemical engineer, IMAC Engineering\n2025–now   USA     Ph.D., University of Kansas; TA for C&PE 511"]],
         languages: () => [["", "नेपाली (native) · English (fluent) · हिन्दी (fluent) · 日本語 (conversational)"]],
-        poster: () => [["", "MW413 · ACS Midwest Regional Meeting · 27 Oct 2026\n“Balancing divalent ion–functional group interactions in the polarizable Drude force field”"], ["m", "Opening it in section 05…"], () => { location.hash = "#poster"; }],
+        poster: () => [["", "MW413 · ACS Midwest Regional Meeting · 27 Oct 2026\n“Balancing divalent ion–functional group interactions in the polarizable Drude force field”"], ["m", "Opening it…"], () => { location.href = "research.html#poster"; }],
         contact: () => [["", "email     bishallamichhane09@gmail.com\nlinkedin  linkedin.com/in/bishal-lamichhane-8785a9211\ngithub    github.com/bishal727"]],
         cv: () => [["c", "Downloading CV…"], () => { const a = document.createElement("a"); a.href = "files/Bishal_Lamichhane_CV.pdf"; a.download = ""; a.click(); }],
         squeue: () => [["", "  JOBID   PARTITION  NAME              ST  TIME\n  2025    ku-phd     phd-bishal         R  ongoing\n  715     agents     learn-from-fail   CD  done\n  413     acs-mwrm   poster-MW413      CD  done"], ["m", "R = running, CD = completed"]],
@@ -631,7 +616,7 @@
     }
   }
 
-  // ---------------- poster lightbox, copy, nav, progress, reveal ----------------
+  // ---------------- poster lightbox, copy, nav, print, reveal ----------------
   {
     const lb = $("lightbox"), open = $("posterOpen"), close = $("posterClose");
     if (lb && open) {
@@ -655,16 +640,14 @@
       catch { cp.textContent = "Select the address to copy"; }
       setTimeout(() => { cp.textContent = "Copy"; }, 2000);
     });
-    const links = [...document.querySelectorAll(".top nav a")];
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + (e.target.dataset.nav || e.target.id)));
-    }), { rootMargin: "-45% 0px -50% 0px" });
-    document.querySelectorAll("main section[id]").forEach(s => io.observe(s));
-    const prog = $("prog");
-    const onScroll = () => { const h = document.documentElement, max = h.scrollHeight - h.clientHeight; prog.style.transform = `scaleX(${max > 0 ? h.scrollTop / max : 0})`; };
-    addEventListener("scroll", onScroll, { passive: true }); onScroll();
+    const nav = document.querySelector(".top nav"), here = nav && nav.querySelector("[aria-current]");
+    if (here) nav.scrollLeft = here.offsetLeft - nav.offsetLeft - 40;        // on a phone, bring the current page's link into view
+    // print everything, including the parts that are closed on screen
+    let shutAgain = [];
+    addEventListener("beforeprint", () => { shutAgain = [...document.querySelectorAll("details:not([open])")]; shutAgain.forEach(d => { d.open = true; }); });
+    addEventListener("afterprint", () => { shutAgain.forEach(d => { d.open = false; }); });
     if (!still && "IntersectionObserver" in window) {
-      const items = document.querySelectorAll("main section:not(.hero) h2, .pillars article, .case-main, .cases article, .agent-list li, .play, .roles, .poster-grid > *, .chips, .langs li, .list li, .shell-win, .links li");
+      const items = document.querySelectorAll(".pillars a, .poster-grid > *, .list li, .shell-win");
       const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const t = e.target; t.classList.add("in-view"); rio.unobserve(t); setTimeout(() => { t.classList.remove("rv", "in-view"); t.style.transitionDelay = ""; }, 1000); } }), { rootMargin: "0px 0px -8% 0px" });
       items.forEach((it, i) => { it.classList.add("rv"); it.style.transitionDelay = `${(i % 4) * 70}ms`; rio.observe(it); });
     }
