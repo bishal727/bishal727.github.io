@@ -54,7 +54,7 @@
   <nav class="scroll" aria-label="Sections">
     <a href="#work">Work</a>
     <a href="#agents">AI agents</a>
-    <a href="#scales">Projects</a>
+    <a href="#projects">Projects</a>
     <a href="#journey">Journey</a>
     <a href="#poster">Poster</a>
     <a href="#term">Terminal</a>
@@ -186,11 +186,86 @@
   </div>
 </section>
 
-<!-- ============ SCALES ============ -->
-<section class="band" id="scales">
-  <p class="bigscale" id="scaleGhost" aria-hidden="true">1 Å</p>
+<!-- ============ PROJECTS ============ -->
+<section class="band" id="projects">
   <div class="wrap">
     <p class="eyebrow">03 · Projects</p>
+    <h2>Four problems, and what came of them</h2>
+    <article class="case-main">
+      <div>
+        <p class="pill">Ph.D. research · Nan Group, University of Kansas · 2025 –</p>
+        <h3>Giving metal ions the right grip</h3>
+        <dl class="case">
+          <div><dt>Problem</dt><dd>Mg²⁺ holds RNA in shape and Ca²⁺ switches proteins on and off. Even a force field that includes polarization gives each ion the wrong strength of attraction to the groups it binds.</dd></div>
+          <div><dt>What I did</dt><dd>Fitted two parameters per ion for its pairing with acetate, the group found in Asp and Glu, using quantum chemistry only. Then I ran 60 ns simulations and compared them with experiments the fit never saw.</dd></div>
+          <div><dt>Result</dt><dd>The mismatch with quantum chemistry fell by <b>81% for Ca²⁺</b> and <b>50% for Mg²⁺</b>. Simulated osmotic pressure came within <b>12% of experiment</b> at all three concentrations that could be compared.</dd></div>
+          <div><dt>Still open</dt><dd>Ca²⁺ sits 0.15 Å too close to its water molecules. Phosphate, the RNA and DNA backbone group, is being fitted next.</dd></div>
+        </dl>
+        <a class="btn line sm" href="#poster">See the full poster</a>
+      </div>
+      <figure class="fit">
+        <p class="fit-title">Mismatch with quantum chemistry, before and after fitting</p>
+        <table>
+          <thead><tr><th scope="col">Ion with acetate</th><th scope="col">Fit</th><th scope="col">Total cost</th></tr></thead>
+          <tbody>
+            <tr><th scope="rowgroup" rowspan="2">Ca²⁺</th><th scope="row">before</th><td><i style="--v:1337.7"></i>1337.7</td></tr>
+            <tr class="after"><th scope="row">after</th><td><i style="--v:258.2"></i>258.2</td></tr>
+          </tbody>
+          <tbody>
+            <tr><th scope="rowgroup" rowspan="2">Mg²⁺</th><th scope="row">before</th><td><i style="--v:442"></i>442</td></tr>
+            <tr class="after"><th scope="row">after</th><td><i style="--v:220"></i>220</td></tr>
+          </tbody>
+        </table>
+        <p class="src">Lower is better. The cost is a weighted sum of errors in the depth, position and shape of ten interaction curves for each ion.</p>
+        <p class="fit-title second">Osmotic pressure, simulation ÷ experiment</p>
+        <ul class="ratios">
+          <li><b>0.93×</b><span>Mg²⁺ acetate, about 2.2 mol/kg</span></li>
+          <li><b>1.00×</b><span>Mg²⁺ acetate, about 3.5 mol/kg</span></li>
+          <li><b>1.12×</b><span>Ca²⁺ acetate, 1.0 mol/kg</span></li>
+        </ul>
+        <figcaption class="src">1.00× is a perfect match. Data: poster MW413, ACS Midwest Regional Meeting, 2026.</figcaption>
+      </figure>
+    </article>
+    <div class="cases">
+      <article class="spot">
+        <svg viewBox="0 0 260 80" role="img" aria-label="City gas goes into the plant and hydrogen comes out"><g class="fs"><circle cx="38" cy="34" r="20"/><rect x="104" y="8" width="52" height="52" rx="10"/></g><circle cx="222" cy="34" r="20" class="fa"/><path d="M64 34h32m-8-7 8 7-8 7M164 34h30m-8-7 8 7-8 7" fill="none" class="sa" stroke-width="3"/><g class="cap"><text x="38" y="76">13A gas</text><text x="130" y="76">plant</text><text x="222" y="76">H₂</text></g></svg>
+        <p class="pill">Industry, Japan · 2024 – 2025</p>
+        <h3>Hydrogen from city gas</h3>
+        <dl class="case">
+          <div><dt>Problem</dt><dd>Design a process that turns 13A city gas, which is mostly methane, into hydrogen safely and without wasting energy.</dd></div>
+          <div><dt>What I did</dt><dd>Worked out heat and material balances, and supported the choice of valves, heat exchangers and piping materials.</dd></div>
+          <div><dt>Output</dt><dd>Process flow diagrams and P&amp;IDs for the plant, at IMAC Engineering.</dd></div>
+        </dl>
+      </article>
+      <article class="spot">
+        <svg viewBox="0 0 260 80" role="img" aria-label="Sunlight falls on a coated collector, which delivers heat"><g class="fs"><path d="M98 56 118 10h44l-20 46z"/></g><circle cx="38" cy="34" r="17" class="fa"/><path d="M64 34h32m-8-7 8 7-8 7M164 34h30m-8-7 8 7-8 7" fill="none" class="sa" stroke-width="3"/><path d="M210 54q-8-10 0-20t0-20M224 54q-8-10 0-20t0-20M238 54q-8-10 0-20t0-20" fill="none" class="sa" stroke-width="3"/><g class="cap"><text x="38" y="76">sun</text><text x="130" y="76">collector</text><text x="222" y="76">heat</text></g></svg>
+        <p class="pill">Lab research, KOICA-funded · 2023</p>
+        <h3>Solar heat for cold climates</h3>
+        <dl class="case">
+          <div><dt>Problem</dt><dd>Solar heating is only useful in a cold climate if the equipment performs well there and lasts.</dd></div>
+          <div><dt>What I did</dt><dd>Tested the durability and performance of solar collectors with selective coatings, and of solar hand warmers.</dd></div>
+          <div><dt>Output</dt><dd>Presented at the University Scholar Conference 2023, Kathmandu University.</dd></div>
+        </dl>
+      </article>
+      <article class="spot">
+        <svg viewBox="0 0 260 80" role="img" aria-label="Algae are turned into biodiesel and bioethanol"><g class="fs"><ellipse cx="38" cy="34" rx="24" ry="15"/></g><path d="M70 30C100 30 104 18 134 18m-8-7 8 7-8 7M70 38c30 0 34 12 64 12m-8-7 8 7-8 7" fill="none" class="sa" stroke-width="3"/><g class="fa"><circle cx="156" cy="18" r="10"/><circle cx="156" cy="50" r="10"/></g><g class="cap"><text x="38" y="76">algae</text><text x="174" y="23" style="text-anchor:start">biodiesel</text><text x="174" y="55" style="text-anchor:start">bioethanol</text></g></svg>
+        <p class="pill">B.E. thesis · 2023</p>
+        <h3>Algae to biofuels: does it pay?</h3>
+        <dl class="case">
+          <div><dt>Problem</dt><dd>Algae can be turned into fuel, but that only matters if the process makes economic sense.</dd></div>
+          <div><dt>What I did</dt><dd>Studied the techno-economics of converting algal biomass into two fuels, biodiesel and bioethanol.</dd></div>
+          <div><dt>Output</dt><dd>Bachelor’s thesis in chemical engineering, Kathmandu University.</dd></div>
+        </dl>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCALES ============ -->
+<section class="band" id="scales" data-nav="projects">
+  <p class="bigscale" id="scaleGhost" aria-hidden="true">1 Å</p>
+  <div class="wrap">
+    <p class="eyebrow">All projects, by size</p>
     <h2>From ångströms to chemical plants</h2>
     <p class="intro">Drag along the scale bar, or use the arrow keys, to zoom through my work.</p>
     <div class="scalebar">

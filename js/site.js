@@ -407,7 +407,7 @@
   {
     const S = [
       { tick: "1 Å", sub: "ions", name: "Ångström scale: ions and their water", art: "ion", cards: [
-        ["Simulation · 2025 –", "Better models of metal ions", "More faithful computer models of how Mg²⁺ and Ca²⁺ behave in water and around biomolecules. More here once it is published."],
+        ["Simulation · 2025 –", "Better models of metal ions", "More faithful computer models of how Mg²⁺ and Ca²⁺ behave in water and around biomolecules. First results are in the case study above."],
         ["AI agents · 2026", "AI agents that learn from failure", "A forecaster and a detective that make molecular simulations more reliable. Try it above."] ] },
       { tick: "1 nm", sub: "nanomaterials", name: "Nanometre scale: carbon nanomaterials", art: "nano", cards: [
         ["Lab research · 2023", "Graphene in perovskite films", "Graphene-based nanomaterials made and characterized, then built into perovskite films for better transport and stability."],
@@ -538,7 +538,7 @@
         help: () => [["c", "Commands:"], ["", "  whoami      who I am\n  about       a short story\n  projects    things I have built\n  skills      my toolbox\n  agents      the AI agents project\n  journey     where I have been\n  languages   what I speak\n  poster      my latest poster\n  contact     how to reach me\n  cv          download my CV\n  squeue      what I am running\n  clear       clean the screen"]],
         whoami: () => [["", "Bishal Lamichhane: chemical engineer, Ph.D. student at the University of Kansas.\nMolecular simulation + AI agents for more reliable computational models."]],
         about: () => [["", "Brewery tanks in Nepal → hydrogen plants in Japan → single ions on a supercomputer in Kansas.\nSame engineer, twelve orders of magnitude apart."]],
-        projects: () => [["", "• Better models of metal ions in water (Ph.D., more once published)\n• AI agents that learn from failed simulations (CPE 715)\n• Hydrogen from city gas: PFDs, P&IDs, balances (IMAC Engineering, Japan)\n• Solar heat for cold climates (KOICA project, Kathmandu University)\n• Biochar against dye effluents · carbon nanotube composites · graphene in perovskites\n• Algae to biofuels: techno-economics (B.E. thesis)"], ["m", "Tip: scroll up to the projects explorer and drag the scale bar."]],
+        projects: () => [["", "• Better models of metal ions in water (Ph.D., first results in section 03)\n• AI agents that learn from failed simulations (CPE 715)\n• Hydrogen from city gas: PFDs, P&IDs, balances (IMAC Engineering, Japan)\n• Solar heat for cold climates (KOICA project, Kathmandu University)\n• Biochar against dye effluents · carbon nanotube composites · graphene in perovskites\n• Algae to biofuels: techno-economics (B.E. thesis)"], ["m", "Tip: scroll up to the projects explorer and drag the scale bar."]],
         skills: () => [["", "simulation   molecular dynamics · quantum chemistry · HPC and Slurm\ncode         Python · MATLAB · C and C++\nAI           machine learning · Gaussian processes · AI coding agents\nprocess      Aspen Plus · Polymath · PFD and P&ID · heat and material balances · AutoCAD"]],
         agents: () => [["", "Agent 1, the forecaster: a Gaussian process predicts a run's result with an error bar.\nAgent 2, the detective: reads structures in good and bad runs and finds what went wrong."], ["m", "Play with the forecaster in section 02."]],
         journey: () => [["", "2018–2023  Nepal   B.E. Chemical Engineering, labs, brewery internship\n2024–2025  Japan   Chemical engineer, IMAC Engineering\n2025–now   USA     Ph.D., University of Kansas; TA for C&PE 511"]],
@@ -611,14 +611,14 @@
     });
     const links = [...document.querySelectorAll(".top nav a")];
     const io = new IntersectionObserver(es => es.forEach(e => {
-      if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+      if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + (e.target.dataset.nav || e.target.id)));
     }), { rootMargin: "-45% 0px -50% 0px" });
     document.querySelectorAll("main section[id]").forEach(s => io.observe(s));
     const prog = $("prog");
     const onScroll = () => { const h = document.documentElement, max = h.scrollHeight - h.clientHeight; prog.style.transform = `scaleX(${max > 0 ? h.scrollTop / max : 0})`; };
     addEventListener("scroll", onScroll, { passive: true }); onScroll();
     if (!still && "IntersectionObserver" in window) {
-      const items = document.querySelectorAll("main section:not(.hero) h2, .pillars article, .agent-list li, .play, .roles, .poster-grid > *, .chips, .langs li, .list li, .shell-win, .links li");
+      const items = document.querySelectorAll("main section:not(.hero) h2, .pillars article, .case-main, .cases article, .agent-list li, .play, .roles, .poster-grid > *, .chips, .langs li, .list li, .shell-win, .links li");
       const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const t = e.target; t.classList.add("in-view"); rio.unobserve(t); setTimeout(() => { t.classList.remove("rv", "in-view"); t.style.transitionDelay = ""; }, 1000); } }), { rootMargin: "0px 0px -8% 0px" });
       items.forEach((it, i) => { it.classList.add("rv"); it.style.transitionDelay = `${(i % 4) * 70}ms`; rio.observe(it); });
     }

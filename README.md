@@ -4,7 +4,7 @@ Personal website of Bishal Lamichhane: Ph.D. student in Chemical and Petroleum E
 
 Hand-written static site (HTML, CSS, plain JavaScript; no build step, no libraries).
 
-- `index.html`: all page content
+- `index.html`: all page content, including the project case studies
 - `css/site.css`: styles, including the four-colour key (simulation, AI agents, process engineering, lab research)
 - `js/site.js`: the interactive parts (hydration-shell lab, Gaussian-process agent demo, scale explorer, journey route, poster viewer)
 - `img/`: poster images, social-share card (`og-card.jpg`) and touch icon; `files/`: CV
