@@ -21,6 +21,8 @@
 <meta property="og:image:alt" content="Bishal Lamichhane: a magnesium ion surrounded by six water molecules, next to the name and research summary.">
 <meta name="twitter:card" content="summary_large_image">
 <script>(function(){try{var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#11131D":"#FBF8F3";}catch(e){}})();</script>
+<link rel="preload" href="fonts/site-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/site-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
@@ -50,18 +52,12 @@
     <p class="eyebrow">Ph.D. research · Nan Group, University of Kansas</p>
     <h1>Giving metal ions the right grip</h1>
     <div class="case-main">
-      <div>
-        <dl class="case">
-          <div><dt>Problem</dt><dd>Mg²⁺ holds RNA in shape and Ca²⁺ switches proteins on and off, but simulations get their attraction to other molecules wrong.</dd></div>
-          <div><dt>What I did</dt><dd>Tuned two numbers per ion using quantum chemistry only, then tested against experiments the fit never saw.</dd></div>
-          <div><dt>Result</dt><dd>Mismatch down <b>81% for Ca²⁺</b> and <b>50% for Mg²⁺</b>. Osmotic pressure within <b>12% of experiment</b>.</dd></div>
-        </dl>
-        <details class="more">
-          <summary>Method and what is still open</summary>
-          <p>The fit uses each ion’s pairing with acetate, the group found in Asp and Glu, in a force field that includes polarization. The tests were 60 ns simulations, compared at all three concentrations with usable data.</p>
-          <p>Ca²⁺ still sits 0.15 Å too close to its water molecules. Phosphate, the RNA and DNA backbone group, is being fitted next.</p>
-        </details>
-      </div>
+      <dl class="case">
+        <div><dt>Problem</dt><dd>Mg²⁺ holds RNA in shape and Ca²⁺ switches proteins on and off, but simulations get their attraction to other molecules wrong.</dd></div>
+        <div><dt>What I did</dt><dd>Tuned two numbers per ion using quantum chemistry only, then tested against experiments the fit never saw.</dd></div>
+        <div><dt>Result</dt><dd>Mismatch down <b>81% for Ca²⁺</b> and <b>50% for Mg²⁺</b>. Osmotic pressure within <b>12% of experiment</b>.</dd></div>
+      </dl>
+      <div class="fits">
       <figure class="fit">
         <p class="fit-title">Mismatch with quantum chemistry, before and after fitting</p>
         <table>
@@ -76,7 +72,9 @@
           </tbody>
         </table>
         <p class="src">Lower is better. The cost is a weighted sum of errors in the depth, position and shape of ten interaction curves for each ion.</p>
-        <p class="fit-title second">Osmotic pressure, simulation ÷ experiment</p>
+      </figure>
+      <figure class="fit">
+        <p class="fit-title">Osmotic pressure, simulation ÷ experiment</p>
         <ul class="ratios">
           <li><b>0.93×</b><span>Mg²⁺ acetate, about 2.2 mol/kg</span></li>
           <li><b>1.00×</b><span>Mg²⁺ acetate, about 3.5 mol/kg</span></li>
@@ -84,6 +82,12 @@
         </ul>
         <figcaption class="src">1.00× is a perfect match. Data: poster MW413, ACS Midwest Regional Meeting, 2026.</figcaption>
       </figure>
+      </div>
+      <details class="more">
+        <summary>Method and what is still open</summary>
+        <p>The fit uses each ion’s pairing with acetate, the group found in Asp and Glu, in a force field that includes polarization. The tests were 60 ns simulations, compared at all three concentrations with usable data.</p>
+        <p>Ca²⁺ still sits 0.15 Å too close to its water molecules. Phosphate, the RNA and DNA backbone group, is being fitted next.</p>
+      </details>
     </div>
   </div>
 </section>
