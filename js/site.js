@@ -484,7 +484,6 @@
       ticks.addEventListener("click", e => { const li = e.target.closest("li"); if (li) show(+li.dataset.i); });
       show(0);
       for (const ev of ["themechange", "atomsready"]) document.addEventListener(ev, () => { const i = curI; curI = -1; show(i); });
-      addEventListener("claude:export", e => e.detail?.setRows?.("#cards", S.flatMap(s => s.cards.map(([k, h, p]) => ({ Scale: s.tick, Project: h, When: k, About: p })))));
     }
   }
 
