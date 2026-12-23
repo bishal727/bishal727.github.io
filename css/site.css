@@ -59,7 +59,7 @@ main:focus{outline:none}
 .btn:hover{transform:translateY(-2px)}
 .btn.solid{background:var(--btn);color:var(--btnink);box-shadow:0 8px 20px -12px var(--shadow)}
 .btn.solid:hover{background:var(--btnh);box-shadow:0 10px 24px -10px var(--shadow)}
-.btn.line{border:1.5px solid var(--line2);color:var(--ink);background:transparent}
+.btn.line{border:1.5px solid var(--line2);color:var(--ink);background:var(--card)}
 .btn.line:hover{border-color:var(--acc);color:var(--acc)}
 .btn.ghost{background:transparent;border:1.5px solid var(--line2);color:var(--ink)}
 .btn.ghost:hover{border-color:var(--acc)}
@@ -87,10 +87,15 @@ main:focus{outline:none}
 body,.top,.card,.pillars a,.cards article,.play,.lab{transition:background-color .3s,border-color .3s,color .3s}
 
 /* hero */
-.hero{overflow:hidden;padding-top:clamp(28px,4vw,64px)}
-.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 60% at 78% 45%,var(--blg),transparent 70%);pointer-events:none}
-/* the drifting waters stay clear of the text column */
-#field{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(90deg,transparent 46%,#000 58%);mask-image:linear-gradient(90deg,transparent 46%,#000 58%)}
+/* one landscape, from Everest and a stupa on the left to Fuji and cherry trees on the right.
+   Home shows all of it, the other pages a faded piece beside the title, and every other footer the whole again. */
+.hero{overflow:hidden;padding-top:clamp(84px,7.5vw,130px);padding-bottom:max(172px,26.5vw)}
+.hero::before{content:"";position:absolute;inset:0;background:url(../img/flags.svg) 0 0/min(56vw,1000px) auto,url(../img/sakura.svg) 100% 0/min(36vw,600px) auto,url(../img/scene.svg) 50% 100%/max(100%,540px) auto;background-repeat:no-repeat;pointer-events:none}
+[data-theme=dark] .hero::before{background-image:url(../img/flags-dark.svg),url(../img/sakura-dark.svg),url(../img/scene-dark.svg)}
+.page::before{content:"";position:absolute;top:0;right:0;width:45%;height:15.5vw;background:url(../img/scene.svg) 50% 100%/100% auto no-repeat;opacity:.5;-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%),linear-gradient(#000 45%,transparent);mask-image:linear-gradient(90deg,transparent,#000 45%),linear-gradient(#000 45%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect;pointer-events:none}
+[data-theme=dark] .page::before{background-image:url(../img/scene-dark.svg)}
+/* the drifting waters stay clear of the text column and the landscape */
+#field{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(90deg,transparent 46%,#000 58%),linear-gradient(#000 50%,transparent 66%);mask-image:linear-gradient(90deg,transparent 46%,#000 58%),linear-gradient(#000 50%,transparent 66%);-webkit-mask-composite:source-in;mask-composite:intersect}
 .hero-text h1,.hero-text .rot,.hero-text .lead,.hero-text .where{text-shadow:0 1px 10px var(--bg),0 0 3px var(--bg)}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:clamp(24px,4vw,64px);align-items:center;width:100%}
 .where{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:16px;margin-bottom:18px}
@@ -100,7 +105,7 @@ body,.top,.card,.pillars a,.cards article,.play,.lab{transition:background-color
 #rotWord{color:var(--acc);border-right:2px solid currentColor;padding-right:3px}
 .lead{font-size:clamp(16px,1.45vw,18.5px);color:var(--soft);max-width:56ch}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 0}
-.lab{position:relative;margin:0;background:var(--lab);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:16px;padding:12px 16px 16px;box-shadow:0 30px 70px -45px var(--shadow)}
+.lab{position:relative;margin:0;width:100%;max-width:490px;justify-self:end;background:var(--lab);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:16px;padding:12px 16px 16px;box-shadow:0 30px 70px -45px var(--shadow)}
 .lab svg{width:100%;height:auto;display:block;touch-action:manipulation;cursor:pointer}
 .stage{position:relative}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -324,7 +329,9 @@ body,.top,.card,.pillars a,.cards article,.play,.lab{transition:background-color
 .shell-win:focus-within{border-color:var(--blue)}
 
 /* contact footer, on every page */
-.contact{border-top:1px solid var(--line);background:radial-gradient(50% 80% at 90% 10%,var(--blg),transparent 70%),var(--bg);padding-block:32px 24px}
+.contact{border-top:1px solid var(--line);background:url(../img/scene.svg) 50% 100%/max(100%,540px) auto no-repeat var(--bg);padding-block:32px max(172px,30vw)}
+[data-theme=dark] .contact{background-image:url(../img/scene-dark.svg)}
+main:has(.hero)~.contact{background-image:none;padding-bottom:24px}
 .links{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 32px}
 .links li{display:flex;align-items:center;gap:12px;min-height:44px}
 .links a{font-weight:600;overflow-wrap:anywhere;color:var(--ink);text-decoration:none;padding-block:8px;background:linear-gradient(var(--acc),var(--acc)) 0 100%/0 2px no-repeat;transition:background-size .3s,color .2s}
@@ -341,6 +348,8 @@ body,.top,.card,.pillars a,.cards article,.play,.lab{transition:background-color
 .rv.in-view{opacity:1;transform:none}
 
 @media (max-width:960px){
+  .lab{max-width:none}
+  .page::before{display:none}
   .hero-grid,.agents-grid,.poster-grid,.scale-view,.term-grid{grid-template-columns:minmax(0,1fr)}
   .case,.fits,.cases{grid-template-columns:minmax(0,1fr)}
   .langs{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -387,7 +396,8 @@ body,.top,.card,.pillars a,.cards article,.play,.lab{transition:background-color
   .top,.skip,#field,.next,.more summary,.rot,.lab,.cta,.play,#route,.stops,.shots,#along,.scalebar,.scale-art,.bigscale,#scales .intro,#term,.copy,.used,.lightbox,.poster-thumb span{display:none!important}
   .band{padding:14pt 0;border:0!important;background:none!important}
   .hero{min-height:0}
-  .hero::before{display:none}
+  .hero::before,.page::before{display:none}
+  .contact{background:none!important;padding-bottom:0!important}
   .hero-grid,.agents-grid,.poster-grid,.scale-view{display:block}
   .roles article[hidden]{display:block!important}
   .roles,.pillars{grid-template-columns:repeat(2,minmax(0,1fr))}
