@@ -2,7 +2,7 @@
 // Shared by every page: each part runs only where its elements exist.
 // Atoms and molecules are drawn by js/atoms.js, which loads first on the pages that show them (home, projects).
 // Parts: hero molecule field, rotating tagline, hydration-shell lab, spotlight/tilt cards,
-// Gaussian-process agent demo, scale explorer, journey route, clickable toolbox, terminal,
+// Gaussian-process agent demo, scale explorer, journey route and photos, clickable toolbox, terminal,
 // poster lightbox, reveal-on-scroll. Plain JS, no libraries.
 {
   const $ = id => document.getElementById(id);
@@ -498,8 +498,9 @@
         const [x, y] = stops[key]; let best = 0, bd = 1e9;
         for (let l = 0; l <= total; l += 2) { const p = path.getPointAtLength(l), d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; best = l; } }
         at[key] = best;
-        const c = el("circle", { cx: x, cy: y, r: 12, class: "city", "data-s": key, tabindex: "-1" }); svg.append(c);
-        const t = el("text", { x, y: y + (key === "jp" ? 42 : -26), "text-anchor": "middle" }); t.textContent = stops[key][2]; svg.append(t);
+        const c = el("g", { class: "city", "data-s": key, transform: `translate(${x} ${y})` }), g = el("g");   // a round photo pin
+        g.append(el("circle", { r: 30 }), el("image", { href: `img/journey/pin-${key}.webp`, x: -27, y: -27, width: 54, height: 54 })); c.append(g); svg.append(c);
+        const t = el("text", { x, y: y + (key === "jp" ? 62 : -46), "text-anchor": "middle" }); t.textContent = stops[key][2]; svg.append(t);
         c.addEventListener("click", () => select(key));
       }
       svg.append(plane);                                          // keep the plane above the cities
@@ -511,7 +512,7 @@
         plane.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
       };
       const putTrail = l => { done.style.strokeDashoffset = String(total - l); };
-      const tabs = [...document.querySelectorAll(".stops button")], roles = [...document.querySelectorAll("#roles article")];
+      const tabs = [...document.querySelectorAll(".stops button")], roles = [...document.querySelectorAll("#roles article, #shots ul")];
       let pos = at.us, dir = -1, trail = at.us, fly = null, restUntil = 0, vis = true, looping = false, last = 0;
       const CRUISE = total / 11;                                  // px per second: one crossing in about 11 s
       function tick(now) {
@@ -532,7 +533,7 @@
       function select(key) {
         tabs.forEach(b => { const on = b.dataset.s === key; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; if (on) $("roles").setAttribute("aria-labelledby", b.id); });
         roles.forEach(r => { r.hidden = r.dataset.s !== key; });
-        svg.querySelectorAll(".city").forEach(c => { c.classList.toggle("on", c.dataset.s === key); c.setAttribute("r", c.dataset.s === key ? 16 : 12); });
+        svg.querySelectorAll(".city").forEach(c => { c.classList.toggle("on", c.dataset.s === key); });
         const to = at[key];
         if (still) { pos = trail = to; putTrail(to); putPlane(to, 1); return; }
         if (Math.abs(to - pos) > 1) dir = to > pos ? 1 : -1;
@@ -544,7 +545,40 @@
         b.addEventListener("keydown", e => { const k = e.key, j = k === "ArrowRight" ? i + 1 : k === "ArrowLeft" ? i - 1 : k === "Home" ? 0 : k === "End" ? tabs.length - 1 : null; if (j !== null) { e.preventDefault(); const n = tabs[(j + tabs.length) % tabs.length]; n.focus(); select(n.dataset.s); } });
       });
       new IntersectionObserver(es => { vis = es[0].isIntersecting; run(); }).observe(svg);   // pause while off screen
-      putTrail(trail); putPlane(pos, still ? 1 : dir); select("us");
+      putTrail(trail); putPlane(pos, still ? 1 : dir);
+      const fromHash = () => { const k = location.hash.slice(1); return k in stops ? k : null; };      // journey.html#jp opens on Japan
+      select(fromHash() || "us");
+      addEventListener("hashchange", () => { const k = fromHash(); if (k) select(k); });
+    }
+  }
+
+  // ---------------- journey photos: click one to see it large, then step through that country ----------------
+  {
+    const box = $("shots"), dlg = $("viewer");
+    if (box && dlg && dlg.showModal) {
+      const img = $("viewImg"), cap = $("viewCap"), num = $("viewNum");
+      let set = [], i = 0;
+      const show = n => {
+        i = (n + set.length) % set.length;
+        const a = set[i];
+        img.src = a.href; img.alt = a.querySelector("img").alt;
+        cap.textContent = a.querySelector("span").textContent; num.textContent = `${i + 1} / ${set.length}`;
+      };
+      box.addEventListener("click", e => {
+        const a = e.target.closest("a"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        set = [...a.closest("ul").querySelectorAll("a")]; show(set.indexOf(a));
+        dlg.showModal(); document.body.style.overflow = "hidden";
+      });
+      $("viewPrev").addEventListener("click", () => show(i - 1));
+      $("viewNext").addEventListener("click", () => show(i + 1));
+      $("viewClose").addEventListener("click", () => dlg.close());
+      dlg.addEventListener("click", e => { if (e.target === dlg || e.target.tagName === "FIGURE") dlg.close(); });
+      dlg.addEventListener("keydown", e => { if (e.key === "ArrowRight") show(i + 1); else if (e.key === "ArrowLeft") show(i - 1); });
+      let x0 = null;                                              // swipe on a touch screen
+      dlg.addEventListener("touchstart", e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+      dlg.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) show(dx < 0 ? i + 1 : i - 1); });
+      dlg.addEventListener("close", () => { document.body.style.overflow = ""; img.removeAttribute("src"); set[i].focus(); });
     }
   }
 
