@@ -9,6 +9,7 @@ Hand-written static site (HTML, CSS, plain JavaScript; no build step, no librari
 - `js/site.js`: the interactive parts, shared by every page (hydration-shell lab, Gaussian-process agent demo, scale explorer, journey route, poster viewer)
 - `js/atoms.js`: draws the glossy atoms and molecules (ray-traced spheres in WebGL2, with a plain 2D fallback)
 - `img/`: poster images, social-share card (`og-card.jpg`) and touch icon, the 404 page's water molecule; `files/`: CV
+- `img/journey/`: photos for the journey page. Each has a full version (`name.webp`) and a small one (`name-s.webp`); `pin-*.webp` are the round pictures on the route. Strip location data from new photos before adding them
 - `favicon.svg`, `404.html`, `robots.txt`, `sitemap.xml`: site plumbing for browsers, GitHub Pages and search engines
 
 Printing a page gives a clean version: the interactive demos are hidden and every click-to-open part is shown.
