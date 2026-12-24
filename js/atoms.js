@@ -11,6 +11,7 @@
 const Atoms = (() => {
   // standard element colours (oxygen red, hydrogen white, carbon dark grey); the two ions keep the site's blue and gold
   const C = { O: [200, 14, 32], H: [212, 213, 218], C: [52, 54, 62], Mg: [36, 82, 190], Ca: [226, 160, 30], bond: [120, 122, 132] };
+  const TAG_FONT = "'Site Sans', 'Segoe UI', system-ui, Arial, sans-serif";
   const TAGS = { Mg: ["Mg²⁺", "#FFFFFF"], Ca: ["Ca²⁺", "#2E1F02"] };
   const DEPTH = 1200;        // half of the z range, in CSS pixels
   const MAXB = 1024;         // most balls in one drawing
@@ -150,13 +151,18 @@ const Atoms = (() => {
     const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, inst.byteLength, gl.DYNAMIC_DRAW);
     for (let i = 0; i < 4; i++) { gl.enableVertexAttribArray(1 + i); gl.vertexAttribPointer(1 + i, 4, gl.FLOAT, false, 64, i * 16); gl.vertexAttribDivisor(1 + i, 1); }
     const near = f => { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, f); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); };
-    // the two ion names, side by side
-    const t = document.createElement("canvas"); t.width = 1024; t.height = 512; const g = t.getContext("2d");
-    g.textAlign = "center"; g.font = "700 158px Cambria, Caladea, 'Times New Roman', Times, serif"; g.fillStyle = "#fff";
-    g.fillText(TAGS.Mg[0], 262, 308); g.fillText(TAGS.Ca[0], 774, 308);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, t); gl.generateMipmap(gl.TEXTURE_2D); near(gl.LINEAR_MIPMAP_LINEAR);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    // the two ion names, side by side; drawn again once the web font is in
+    const t = document.createElement("canvas"); t.width = 1024; t.height = 512; const g = t.getContext("2d"), tagTex = gl.createTexture();
+    const drawTags = () => {
+      g.clearRect(0, 0, 1024, 512); g.textAlign = "center"; g.font = "700 158px " + TAG_FONT; g.fillStyle = "#fff";
+      g.fillText(TAGS.Mg[0], 262, 308); g.fillText(TAGS.Ca[0], 774, 308);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tagTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, t); gl.generateMipmap(gl.TEXTURE_2D); near(gl.LINEAR_MIPMAP_LINEAR);
+      gl.activeTexture(gl.TEXTURE0);
+    };
+    drawTags();
+    if (document.fonts) document.fonts.load("700 158px 'Site Sans'", TAGS.Mg[0]).then(drawTags, () => {});
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, MAXB, 2, 0, gl.RGBA, gl.FLOAT, null); near(gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     const u = n => gl.getUniformLocation(pr, n);
     gl.uniform1i(u("uBalls"), 0); gl.uniform1i(u("uTag"), 1); gl.uniform1f(u("uDepth"), DEPTH);
@@ -182,7 +188,7 @@ const Atoms = (() => {
       const g = ctx.createRadialGradient(b.x - b.r * .35, b.y - b.r * .42, b.r * .05, b.x, b.y, b.r), k = c => rgb(mix(c, haze, b.fog || 0));
       g.addColorStop(0, k(mix(b.c, [255, 255, 255], .9))); g.addColorStop(.22, k(mix(b.c, [255, 255, 255], .25))); g.addColorStop(.6, k(b.c)); g.addColorStop(1, k(mix(b.c, [10, 10, 20], .5)));
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 6.2832); ctx.fill();
-      if (b.tag) { ctx.fillStyle = TAGS[b.tag][1]; ctx.textAlign = "center"; ctx.font = `700 ${b.r * .6}px Cambria, Caladea, 'Times New Roman', Times, serif`; ctx.fillText(TAGS[b.tag][0], b.x, b.y + b.r * .2); }
+      if (b.tag) { ctx.fillStyle = TAGS[b.tag][1]; ctx.textAlign = "center"; ctx.font = `700 ${b.r * .6}px ${TAG_FONT}`; ctx.fillText(TAGS[b.tag][0], b.x, b.y + b.r * .2); }
     }
     ctx.restore();
   }

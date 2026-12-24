@@ -41,6 +41,8 @@
 <script>/* links to sections of the old one-page site go to their new pages */
 (function(){var to={agents:"agents.html",projects:"projects.html",scales:"projects.html#scales",journey:"journey.html",poster:"research.html#poster",skills:"toolbox.html",term:"toolbox.html#term"}[location.hash.slice(1)];if(to)location.replace(to);})();</script>
 <script>(function(){try{var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);document.querySelector('meta[name="theme-color"]').content=t==="dark"?"#11131D":"#FBF8F3";}catch(e){}})();</script>
+<link rel="preload" href="fonts/site-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/site-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
