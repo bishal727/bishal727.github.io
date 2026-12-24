@@ -87,13 +87,19 @@ main:focus{outline:none}
 body,.top,.card,.pillars a,.cards article,.play,.lab{transition:background-color .3s,border-color .3s,color .3s}
 
 /* hero */
-/* one landscape, from Everest and a stupa on the left to Fuji and cherry trees on the right.
+/* one photo landscape, from Everest and the Boudhanath stupa to Mount Fuji, a pagoda and cherry trees.
    Home shows all of it, the other pages a faded piece beside the title, and every other footer the whole again. */
-.hero{overflow:hidden;padding-top:clamp(84px,7.5vw,130px);padding-bottom:max(172px,26.5vw)}
-.hero::before{content:"";position:absolute;inset:0;background:url(../img/flags.svg) 0 0/min(56vw,1000px) auto,url(../img/sakura.svg) 100% 0/min(36vw,600px) auto,url(../img/scene.svg) 50% 100%/max(100%,540px) auto;background-repeat:no-repeat;pointer-events:none}
-[data-theme=dark] .hero::before{background-image:url(../img/flags-dark.svg),url(../img/sakura-dark.svg),url(../img/scene-dark.svg)}
-.page::before{content:"";position:absolute;top:0;right:0;width:45%;height:15.5vw;background:url(../img/scene.svg) 50% 100%/100% auto no-repeat;opacity:.5;-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%),linear-gradient(#000 45%,transparent);mask-image:linear-gradient(90deg,transparent,#000 45%),linear-gradient(#000 45%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect;pointer-events:none}
-[data-theme=dark] .page::before{background-image:url(../img/scene-dark.svg)}
+:root{--scene:url(../img/scene.webp);--sakura:url(../img/sakura.webp)}
+[data-theme=dark]{--scene:url(../img/scene-dark.webp);--sakura:url(../img/sakura-dark.webp)}
+@media (max-width:640px){
+  :root{--scene:url(../img/scene-s.webp)}
+  [data-theme=dark]{--scene:url(../img/scene-dark-s.webp)}
+}
+.hero{overflow:hidden;padding-top:clamp(48px,6vw,110px);padding-bottom:max(190px,32vw)}
+.hero::before,.contact::before{content:"";position:absolute;left:50%;bottom:0;width:max(100%,470px);aspect-ratio:2400/1010;transform:translateX(-50%);background:var(--scene) 50% 100%/100% auto no-repeat;-webkit-mask-image:linear-gradient(transparent 4%,#000 46%);mask-image:linear-gradient(transparent 4%,#000 46%);pointer-events:none}
+.hero::after{content:"";position:absolute;top:0;right:0;width:min(30vw,520px);aspect-ratio:1100/940;background:var(--sakura) 100% 0/100% auto no-repeat;pointer-events:none}
+.hero .wrap{z-index:1}
+.page::before{content:"";position:absolute;top:0;right:0;width:45%;height:17vw;background:var(--scene) 50% 100%/100% auto no-repeat;opacity:.55;-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%),linear-gradient(transparent,#000 40%,#000 60%,transparent);mask-image:linear-gradient(90deg,transparent,#000 45%),linear-gradient(transparent,#000 40%,#000 60%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect;pointer-events:none}
 /* the drifting waters stay clear of the text column and the landscape */
 #field{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:linear-gradient(90deg,transparent 46%,#000 58%),linear-gradient(#000 50%,transparent 66%);mask-image:linear-gradient(90deg,transparent 46%,#000 58%),linear-gradient(#000 50%,transparent 66%);-webkit-mask-composite:source-in;mask-composite:intersect}
 .hero-text h1,.hero-text .rot,.hero-text .lead,.hero-text .where{text-shadow:0 1px 10px var(--bg),0 0 3px var(--bg)}
@@ -329,9 +335,9 @@ body,.top,.card,.pillars a,.cards article,.play,.lab{transition:background-color
 .shell-win:focus-within{border-color:var(--blue)}
 
 /* contact footer, on every page */
-.contact{border-top:1px solid var(--line);background:url(../img/scene.svg) 50% 100%/max(100%,540px) auto no-repeat var(--bg);padding-block:32px max(172px,30vw)}
-[data-theme=dark] .contact{background-image:url(../img/scene-dark.svg)}
-main:has(.hero)~.contact{background-image:none;padding-bottom:24px}
+.contact{overflow:hidden;border-top:1px solid var(--line);padding-block:32px max(190px,35vw)}
+main:has(.hero)~.contact{padding-bottom:24px}
+main:has(.hero)~.contact::before{display:none}
 .links{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 32px}
 .links li{display:flex;align-items:center;gap:12px;min-height:44px}
 .links a{font-weight:600;overflow-wrap:anywhere;color:var(--ink);text-decoration:none;padding-block:8px;background:linear-gradient(var(--acc),var(--acc)) 0 100%/0 2px no-repeat;transition:background-size .3s,color .2s}
@@ -353,7 +359,7 @@ main:has(.hero)~.contact{background-image:none;padding-bottom:24px}
   .hero-grid,.agents-grid,.poster-grid,.scale-view,.term-grid{grid-template-columns:minmax(0,1fr)}
   .case,.fits,.cases{grid-template-columns:minmax(0,1fr)}
   .langs{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #field{-webkit-mask-image:none;mask-image:none;opacity:.22}
+  #field{-webkit-mask-image:linear-gradient(#000 60%,transparent 76%);mask-image:linear-gradient(#000 60%,transparent 76%);opacity:.22}
   .pillars{grid-template-columns:repeat(2,minmax(0,1fr))}
   .scale-art{max-width:340px;aspect-ratio:4/3}
   .poster-thumb{max-width:420px}
@@ -364,6 +370,7 @@ main:has(.hero)~.contact{background-image:none;padding-bottom:24px}
   .top nav a::after{left:10px;right:10px}
 }
 @media (max-width:640px){
+  .hero{padding-top:92px}
   .shots ul{overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-16px;padding:6px 16px 14px;scroll-padding-left:16px}
   .shots li{flex:none;width:calc(var(--r)*230px);max-width:none;scroll-snap-align:start}
   .viewer figure{padding:72px 10px 76px}
@@ -396,8 +403,8 @@ main:has(.hero)~.contact{background-image:none;padding-bottom:24px}
   .top,.skip,#field,.next,.more summary,.rot,.lab,.cta,.play,#route,.stops,.shots,#along,.scalebar,.scale-art,.bigscale,#scales .intro,#term,.copy,.used,.lightbox,.poster-thumb span{display:none!important}
   .band{padding:14pt 0;border:0!important;background:none!important}
   .hero{min-height:0}
-  .hero::before,.page::before{display:none}
-  .contact{background:none!important;padding-bottom:0!important}
+  .hero::before,.hero::after,.page::before,.contact::before{display:none}
+  .contact{padding-bottom:0!important}
   .hero-grid,.agents-grid,.poster-grid,.scale-view{display:block}
   .roles article[hidden]{display:block!important}
   .roles,.pillars{grid-template-columns:repeat(2,minmax(0,1fr))}
